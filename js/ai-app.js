@@ -1,64 +1,139 @@
-window.mountAIApp = function (container, monetization) {
-  container.innerHTML = "";
-  const wrap = document.createElement("div");
-  wrap.style.cssText = "display:grid;gap:1rem;width:100%;padding:1rem;";
-  const controls = document.createElement("div");
-  controls.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0.75rem;";
-  const makeInput = (label, value, min, max, step) => {
-    const box = document.createElement("label");
-    box.style.cssText = "display:flex;flex-direction:column;gap:0.25rem;font-size:0.82rem;color:var(--text-muted);";
-    box.textContent = label;
-    const input = document.createElement("input");
-    input.type = "number"; input.value = value; input.min = min; input.max = max; input.step = step || 1;
-    input.style.cssText = "padding:0.5rem;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:0.95rem;";
-    box.appendChild(input);
-    return { box, input };
-  };
-  const priceCtrl = makeInput("Product Price ($)", 19, 1, 5000, 1);
-  const visitorsCtrl = makeInput("Monthly Visitors", 2500, 10, 1000000, 50);
-  const convCtrl = makeInput("Conversion Rate (%)", 1.8, 0.1, 25, 0.1);
-  const growthCtrl = makeInput("Monthly Growth (%)", 12, 0, 100, 1);
-  controls.append(priceCtrl.box, visitorsCtrl.box, convCtrl.box, growthCtrl.box);
-  const output = document.createElement("div");
-  output.style.cssText = "padding:1rem;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);";
-  const canvas = document.createElement("canvas");
-  canvas.height = 140; canvas.style.cssText = "width:100%;height:140px;display:block;";
-  const actions = document.createElement("div");
-  actions.style.cssText = "display:flex;flex-wrap:wrap;gap:0.65rem;";
-  const exportBtn = document.createElement("button");
-  exportBtn.textContent = "Download Free Forecast (.txt)";
-  exportBtn.style.cssText = "padding:0.55rem 0.9rem;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;font-weight:600;";
-  const proBtn = document.createElement("a");
-  const priceLabel = (monetization && monetization.proProduct && monetization.proProduct.priceLabel) || "$19";
-  proBtn.textContent = priceLabel + " — Unlock Full Pro Vault";
-  proBtn.href = (monetization && monetization.proProduct && monetization.proProduct.checkoutUrl) || "#";
-  proBtn.target = "_blank"; proBtn.rel = "noopener noreferrer";
-  proBtn.style.cssText = "padding:0.55rem 1rem;border-radius:8px;background:var(--accent);color:var(--accent-text);text-decoration:none;font-weight:700;display:inline-block;";
-  actions.append(exportBtn, proBtn);
-  wrap.append(controls, output, canvas, actions);
-  container.appendChild(wrap);
-  let latestReport = "";
-  function recalc() {
-    const price = Math.max(0, Number(priceCtrl.input.value) || 0);
-    const visitors = Math.max(0, Number(visitorsCtrl.input.value) || 0);
-    const conv = Math.max(0, Number(convCtrl.input.value) || 0) / 100;
-    const growth = Math.max(0, Number(growthCtrl.input.value) || 0) / 100;
-    const months = []; let totalYear = 0;
-    for (let m = 0; m < 12; m++) { const rev = visitors * Math.pow(1 + growth, m) * conv * price; months.push(rev); totalYear += rev; }
-    output.innerHTML = "";
-    const line1 = document.createElement("div"); line1.style.cssText = "font-size:1.12rem;font-weight:700;";
-    line1.textContent = "Month 1: $" + months[0].toFixed(0) + " -> Month 12: $" + months[11].toFixed(0);
-    const line2 = document.createElement("div"); line2.style.cssText = "font-size:0.88rem;color:var(--text-muted);margin-top:0.2rem;";
-    line2.textContent = "Projected 12-Month Revenue: $" + totalYear.toLocaleString(undefined, { maximumFractionDigits: 0 });
-    output.append(line1, line2);
-    latestReport = ["SYNAPSE Forecast", "Month 1: $" + months[0].toFixed(2), "Month 12: $" + months[11].toFixed(2), "12-Month Total: $" + totalYear.toFixed(2)].join("\n");
-    const ctx = canvas.getContext("2d"); const w = (canvas.width = canvas.clientWidth || 480); const h = canvas.height;
-    ctx.clearRect(0, 0, w, h);
-    const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#10b981";
-    const maxVal = Math.max.apply(null, months.concat([1])); const barW = (w - 24) / 12;
-    months.forEach((val, idx) => { const barH = Math.max(4, (val / maxVal) * (h - 24)); ctx.fillStyle = accent; ctx.globalAlpha = 0.35 + (idx / 12) * 0.65; ctx.fillRect(12 + idx * barW + 3, h - barH - 8, Math.max(4, barW - 6), barH); });
+window.mountAIApp = function(container, monetization) {
+  container.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:18px;font-family:system-ui,-apple-system,sans-serif;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(210px, 1fr));gap:14px;">
+        <div style="background:var(--surfaceAlt);padding:14px;border-radius:var(--radiusPx);border:1px solid var(--border);">
+          <label style="display:block;font-size:11px;font-weight:700;color:var(--textMuted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">Monthly Requests</label>
+          <input id="calc-req" type="number" value="250000" step="10000" style="width:100%;padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:15px;font-weight:600;box-sizing:border-box;">
+        </div>
+        <div style="background:var(--surfaceAlt);padding:14px;border-radius:var(--radiusPx);border:1px solid var(--border);">
+          <label style="display:block;font-size:11px;font-weight:700;color:var(--textMuted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">Compute Time / Run (ms)</label>
+          <input id="calc-ms" type="number" value="25" step="5" style="width:100%;padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:15px;font-weight:600;box-sizing:border-box;">
+        </div>
+        <div style="background:var(--surfaceAlt);padding:14px;border-radius:var(--radiusPx);border:1px solid var(--border);">
+          <label style="display:block;font-size:11px;font-weight:700;color:var(--textMuted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">Edge Cost / 1M Runs ($)</label>
+          <input id="calc-cost" type="number" value="0.35" step="0.05" style="width:100%;padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:15px;font-weight:600;box-sizing:border-box;">
+        </div>
+        <div style="background:var(--surfaceAlt);padding:14px;border-radius:var(--radiusPx);border:1px solid var(--border);">
+          <label style="display:block;font-size:11px;font-weight:700;color:var(--textMuted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">Pack Markup Multiple</label>
+          <input id="calc-markup" type="number" value="12" step="1" min="2" style="width:100%;padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:15px;font-weight:600;box-sizing:border-box;">
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:12px;background:var(--surfaceAlt);padding:18px;border-radius:var(--radiusPx);border:1px solid var(--border);">
+        <div>
+          <div style="font-size:11px;color:var(--textMuted);text-transform:uppercase;font-weight:700;">Infra COGS</div>
+          <div id="res-cogs" style="font-size:22px;font-weight:800;color:var(--text);margin-top:4px;">$0.00</div>
+          <div id="res-unit-cost" style="font-size:11px;color:var(--textMuted);margin-top:2px;">$0.000000 / unit</div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--textMuted);text-transform:uppercase;font-weight:700;">Gross Revenue</div>
+          <div id="res-rev" style="font-size:22px;font-weight:800;color:var(--accent);margin-top:4px;">$0.00</div>
+          <div id="res-margin" style="font-size:11px;color:var(--textMuted);margin-top:2px;">0% Net Margin</div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--textMuted);text-transform:uppercase;font-weight:700;">Starter Pack (50k)</div>
+          <div id="res-starter" style="font-size:22px;font-weight:800;color:var(--text);margin-top:4px;">$0.00</div>
+          <div style="font-size:11px;color:var(--textMuted);margin-top:2px;">Suggested retail</div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--textMuted);text-transform:uppercase;font-weight:700;">Scale Pack (250k)</div>
+          <div id="res-scale" style="font-size:22px;font-weight:800;color:var(--text);margin-top:4px;">$0.00</div>
+          <div style="font-size:11px;color:var(--textMuted);margin-top:2px;">20% volume discount</div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+        <button id="btn-download-config" style="background:transparent;color:var(--text);border:1px solid var(--border);padding:10px 18px;border-radius:6px;font-weight:600;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+          <span>↓</span> Download Spec (.JSON)
+        </button>
+        <a id="btn-pro-stripe" href="#" target="_blank" style="background:var(--accent);color:var(--accentText);text-decoration:none;padding:10px 20px;border-radius:6px;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:6px;">
+          ⚡ Unlock Automated Billing Webhooks
+        </a>
+      </div>
+    </div>
+  `;
+
+  const reqIn = container.querySelector('#calc-req');
+  const msIn = container.querySelector('#calc-ms');
+  const costIn = container.querySelector('#calc-cost');
+  const markupIn = container.querySelector('#calc-markup');
+
+  const cogsOut = container.querySelector('#res-cogs');
+  const unitCostOut = container.querySelector('#res-unit-cost');
+  const revOut = container.querySelector('#res-rev');
+  const marginOut = container.querySelector('#res-margin');
+  const starterOut = container.querySelector('#res-starter');
+  const scaleOut = container.querySelector('#res-scale');
+  const stripeBtn = container.querySelector('#btn-pro-stripe');
+  const dlBtn = container.querySelector('#btn-download-config');
+
+  if (monetization && monetization.proProduct && monetization.proProduct.checkoutUrl) {
+    stripeBtn.href = monetization.proProduct.checkoutUrl;
+  } else {
+    stripeBtn.addEventListener('click', (e) => {
+      if (stripeBtn.getAttribute('href') === '#') {
+        e.preventDefault();
+        alert('Pro automation suite checkout is preparing deployment.');
+      }
+    });
   }
-  [priceCtrl.input, visitorsCtrl.input, convCtrl.input, growthCtrl.input].forEach((el) => el.addEventListener("input", recalc));
-  exportBtn.addEventListener("click", () => { const blob = new Blob([latestReport], { type: "text/plain" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "revenue-forecast.txt"; a.click(); URL.revokeObjectURL(a.href); });
-  recalc();
+
+  function recalculate() {
+    const req = Math.max(1000, parseFloat(reqIn.value) || 0);
+    const ms = Math.max(1, parseFloat(msIn.value) || 1);
+    const costPerM = Math.max(0.01, parseFloat(costIn.value) || 0.01);
+    const markup = Math.max(1.5, parseFloat(markupIn.value) || 2);
+
+    const durationFactor = ms / 50;
+    const unitCost = (costPerM / 1000000) * durationFactor;
+    const monthlyCogs = unitCost * req;
+    const unitRetail = unitCost * markup;
+    const grossRevenue = unitRetail * req;
+    const netProfit = grossRevenue - monthlyCogs;
+    const marginPercent = grossRevenue > 0 ? (netProfit / grossRevenue) * 100 : 0;
+
+    const starterPrice = Math.max(4, Math.round(50000 * unitRetail));
+    const scalePrice = Math.max(12, Math.round(250000 * unitRetail * 0.8));
+
+    cogsOut.textContent = '$' + monthlyCogs.toFixed(2);
+    unitCostOut.textContent = '$' + unitCost.toFixed(7) + ' / call';
+    revOut.textContent = '$' + Math.round(grossRevenue).toLocaleString();
+    marginOut.textContent = marginPercent.toFixed(1) + '% Net Margin';
+    starterOut.textContent = '$' + starterPrice + '/mo';
+    scaleOut.textContent = '$' + scalePrice + '/mo';
+  }
+
+  dlBtn.addEventListener('click', () => {
+    const payload = {
+      date: '2026-12-16',
+      engine: 'atomic-edge-pricing-spec',
+      inputs: {
+        monthlyRequests: Number(reqIn.value),
+        latencyMs: Number(msIn.value),
+        edgeCostPerMillion: Number(costIn.value),
+        markupMultiple: Number(markupIn.value)
+      },
+      results: {
+        cogs: cogsOut.textContent,
+        unitCost: unitCostOut.textContent,
+        grossMonthlyRevenue: revOut.textContent,
+        netMargin: marginOut.textContent,
+        pricingTiers: {
+          starter50k: starterOut.textContent,
+          scale250k: scaleOut.textContent
+        }
+      }
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'micro-saas-pricing-manifest.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  [reqIn, msIn, costIn, markupIn].forEach(input => input.addEventListener('input', recalculate));
+  recalculate();
 };

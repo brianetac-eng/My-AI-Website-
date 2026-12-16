@@ -1,13 +1,14 @@
+/* Updated 2026-12-16 — Kinetic Amber */
 :root {
-  --bg: #090d16;
-  --surface: #111827;
-  --surface-alt: #1a2333;
-  --text: #f3f4f6;
-  --text-muted: #9ca3af;
-  --accent: #10b981;
-  --accent-text: #042f2e;
-  --border: #253045;
-  --radius: 14px;
+  --bg: #0c0e12;
+  --surface: #141820;
+  --surface-alt: #1b212c;
+  --text: #f3f5f8;
+  --text-muted: #8b95a5;
+  --accent: #f59e0b;
+  --accent-text: #0c0e12;
+  --border: #273142;
+  --radius: 10px;
   --font-display: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
