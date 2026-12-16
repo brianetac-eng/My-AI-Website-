@@ -1,9 +1,9 @@
 {
   "proProduct": {
-    "name": "SYNAPSE Pro Automation & Template Vault",
-    "priceLabel": "$19 One-Time",
+    "name": "AIMoneyManager-PremiumAccess",
+    "priceLabel": "$9.99 One-Time",
     "description": "Unlock downloadable financial models, automation scripts, and pro creator workflows via instant Stripe checkout.",
-    "checkoutUrl": "https://buy.stripe.com/REPLACE_WITH_YOUR_STRIPE_LINK"
+    "checkoutUrl": "https://buy.stripe.com/9B628kawT53G5JTdLogw001"
   },
   "affiliates": [
     {
