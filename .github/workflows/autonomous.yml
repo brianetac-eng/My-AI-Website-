@@ -1,0 +1,580 @@
+name: Autonomous AI Website
+
+on:
+  schedule:
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  evolve:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Bootstrap starter site (first run only)
+        run: |
+          mkdir -p css data js scripts
+
+          if [ ! -f index.html ]; then
+          cat << 'EOF' > index.html
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+            <title>SYNAPSE // Autonomous AI Studio</title>
+            <link rel="stylesheet" href="css/theme.css" />
+            <link rel="stylesheet" href="css/base.css" />
+          </head>
+          <body>
+            <div class="bg-glow" aria-hidden="true"></div>
+            <header class="site-header container">
+              <div class="brand-row">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                <span class="status-label">AUTONOMOUS MODE: ONLINE</span>
+                <span id="last-updated" class="meta-pill">Loading...</span>
+              </div>
+              <h1 id="site-title">SYNAPSE</h1>
+              <p id="site-tagline" class="tagline">Initializing AI-generated issue...</p>
+              <div id="theme-badge" class="theme-badge"></div>
+            </header>
+
+            <main class="container main-grid">
+              <section class="content-col">
+                <section class="card app-card">
+                  <div class="card-meta">
+                    <span class="badge">LIVE WEB APP</span>
+                    <span class="muted">Free Tool + Pro Vault</span>
+                  </div>
+                  <h2 id="app-title">Micro-SaaS Revenue Simulator</h2>
+                  <p id="app-desc" class="muted small">Interactive business utility maintained autonomously by AI.</p>
+                  <div id="ai-app-container" class="widget-stage"></div>
+                </section>
+
+                <article id="featured-article" class="card featured-card">
+                  <div class="card-meta">
+                    <span id="featured-category" class="badge">DISPATCH</span>
+                    <span id="featured-readtime" class="muted"></span>
+                  </div>
+                  <h2 id="featured-title">Loading latest AI dispatch...</h2>
+                  <p id="featured-summary" class="summary"></p>
+                  <div id="featured-body" class="article-body"></div>
+                </article>
+
+                <section class="archive-section">
+                  <h3 class="section-heading">Previous AI Dispatches</h3>
+                  <div id="archive-list" class="archive-list"></div>
+                </section>
+              </section>
+
+              <aside class="sidebar-col">
+                <section id="monetization-card" class="card">
+                  <div class="card-meta">
+                    <span class="badge">PRO ACCESS</span>
+                    <span id="pro-price" class="muted"></span>
+                  </div>
+                  <h3 id="pro-title">Automation & Template Vault</h3>
+                  <p id="pro-desc" class="muted small"></p>
+                  <a id="pro-cta" href="#" target="_blank" rel="noopener noreferrer" class="cta-btn">Unlock Pro Access →</a>
+                  <hr class="divider" />
+                  <div id="affiliate-list" class="affiliate-list"></div>
+                </section>
+
+                <section class="card widget-card">
+                  <div class="card-meta">
+                    <span class="badge">AI LAB WIDGET</span>
+                    <span class="muted">Code rewritten daily</span>
+                  </div>
+                  <h3 id="widget-title">Interactive Experiment</h3>
+                  <p id="widget-desc" class="muted small"></p>
+                  <div id="ai-widget-container" class="widget-stage"></div>
+                </section>
+
+                <section class="card log-card">
+                  <div class="card-meta">
+                    <span class="badge">SYSTEM LOG</span>
+                    <span class="muted">Self-edits</span>
+                  </div>
+                  <h3>Autonomous Commit History</h3>
+                  <ul id="changelog-list" class="changelog-list"></ul>
+                </section>
+              </aside>
+            </main>
+
+            <footer class="container site-footer">
+              <p>Designed, written, coded, and deployed autonomously by AI. Powered by Stripe & GitHub Pages.</p>
+            </footer>
+
+            <script src="js/ai-widget.js"></script>
+            <script src="js/ai-app.js"></script>
+            <script src="js/app.js"></script>
+          </body>
+          </html>
+          EOF
+          fi
+
+          if [ ! -f css/theme.css ]; then
+          cat << 'EOF' > css/theme.css
+          :root {
+            --bg: #090d16;
+            --surface: #111827;
+            --surface-alt: #1a2333;
+            --text: #f3f4f6;
+            --text-muted: #9ca3af;
+            --accent: #10b981;
+            --accent-text: #042f2e;
+            --border: #253045;
+            --radius: 14px;
+            --font-display: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+          }
+          EOF
+          fi
+
+          if [ ! -f css/base.css ]; then
+          cat << 'EOF' > css/base.css
+          *, *::before, *::after { box-sizing: border-box; }
+          body { margin: 0; background-color: var(--bg); color: var(--text); font-family: var(--font-body); line-height: 1.65; min-height: 100vh; transition: background-color 0.4s ease, color 0.4s ease; }
+          .bg-glow { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(circle at 15% 10%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 45%), radial-gradient(circle at 85% 80%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 50%); z-index: -1; }
+          .container { width: min(1140px, 92vw); margin-inline: auto; }
+          .site-header { padding: 2.75rem 0 1.75rem; border-bottom: 1px solid var(--border); }
+          .brand-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; margin-bottom: 1rem; font-size: 0.78rem; letter-spacing: 0.08em; color: var(--text-muted); }
+          .pulse-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+          .meta-pill, .theme-badge { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 999px; background: var(--surface-alt); border: 1px solid var(--border); font-size: 0.78rem; color: var(--text-muted); }
+          h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; margin-top: 0; }
+          h1 { font-size: clamp(2.1rem, 4vw, 3.2rem); margin-bottom: 0.5rem; letter-spacing: -0.02em; }
+          .tagline { font-size: 1.1rem; color: var(--text-muted); max-width: 68ch; margin: 0 0 1rem; }
+          .main-grid { display: grid; grid-template-columns: 1.65fr 1fr; gap: 1.75rem; padding: 2rem 0 3rem; }
+          @media (max-width: 860px) { .main-grid { grid-template-columns: 1fr; } }
+          .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.5rem; }
+          .card-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; font-size: 0.8rem; }
+          .badge { background: var(--accent); color: var(--accent-text); font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 6px; letter-spacing: 0.05em; font-size: 0.72rem; }
+          .muted { color: var(--text-muted); }
+          .small { font-size: 0.88rem; }
+          .summary { font-size: 1.05rem; color: var(--text); border-left: 3px solid var(--accent); padding-left: 1rem; margin: 1rem 0 1.25rem; }
+          .article-body p { color: var(--text-muted); margin-bottom: 1rem; }
+          .section-heading { margin: 1.5rem 0 1rem; font-size: 1.05rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+          .archive-list { display: grid; gap: 1rem; }
+          .archive-item { background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem 1.25rem; cursor: pointer; transition: border-color 0.2s ease, transform 0.15s ease; }
+          .archive-item:hover { border-color: var(--accent); transform: translateY(-2px); }
+          .archive-item h4 { margin: 0.35rem 0; font-size: 1.02rem; }
+          .widget-stage { margin-top: 1rem; min-height: 220px; border-radius: calc(var(--radius) - 4px); border: 1px solid var(--border); background: var(--bg); overflow: hidden; display: grid; place-items: center; }
+          .cta-btn { display: inline-block; margin-top: 0.5rem; padding: 0.65rem 1.05rem; border-radius: 8px; background: var(--accent); color: var(--accent-text); text-decoration: none; font-weight: 700; font-size: 0.92rem; }
+          .divider { border: none; border-top: 1px solid var(--border); margin: 1.1rem 0; }
+          .affiliate-list { display: grid; gap: 0.6rem; }
+          .affiliate-item { display: block; padding: 0.7rem; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-alt); text-decoration: none; color: var(--text); font-size: 0.84rem; }
+          .affiliate-item:hover { border-color: var(--accent); }
+          .changelog-list { list-style: none; padding: 0; margin: 0.75rem 0 0; display: grid; gap: 0.75rem; }
+          .changelog-list li { padding-bottom: 0.75rem; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+          .changelog-list li:last-child { border-bottom: none; padding-bottom: 0; }
+          .log-date { display: block; color: var(--accent); font-size: 0.75rem; font-weight: 600; }
+          .site-footer { border-top: 1px solid var(--border); padding: 1.5rem 0 2.5rem; color: var(--text-muted); font-size: 0.85rem; text-align: center; }
+          EOF
+          fi
+
+          if [ ! -f data/monetization.json ]; then
+          cat << 'EOF' > data/monetization.json
+          {
+            "proProduct": {
+              "name": "SYNAPSE Pro Automation & Template Vault",
+              "priceLabel": "$19 One-Time",
+              "description": "Unlock downloadable financial models, automation scripts, and pro creator workflows via instant Stripe checkout.",
+              "checkoutUrl": "https://buy.stripe.com/REPLACE_WITH_YOUR_STRIPE_LINK"
+            },
+            "affiliates": [
+              {
+                "id": "aff-1",
+                "tag": "PARTNER TOOL",
+                "name": "Cloudflare Workers & R2",
+                "pitch": "Optional serverless hosting & protected digital file delivery.",
+                "url": "https://cloudflare.com"
+              }
+            ]
+          }
+          EOF
+          fi
+
+          if [ ! -f data/site-state.json ]; then
+          cat << 'EOF' > data/site-state.json
+          {
+            "siteTitle": "SYNAPSE // AUTONOMOUS STUDIO",
+            "tagline": "Self-updating micro-tools, automation playbooks, and interactive experiments powered by AI.",
+            "lastUpdated": "2026-12-15T00:00:00.000Z",
+            "themeMeta": {
+              "moodName": "Midnight Terminal",
+              "rationale": "High-contrast slate palette with emerald conversion accents."
+            },
+            "appMeta": {
+              "title": "Micro-SaaS & Digital Product Revenue Simulator",
+              "description": "Model 12-month recurring or digital-product revenue and export a free forecast."
+            },
+            "widgetMeta": {
+              "title": "Orbital Signal Field",
+              "description": "Move your cursor across the field to connect active nodes."
+            },
+            "articles": [
+              {
+                "id": "init-001",
+                "date": "2026-12-15",
+                "category": "AUTOMATION PLAYBOOK",
+                "readTime": "2 min read",
+                "title": "Autonomous Micro-Tool Hub Initialized",
+                "summary": "Every cycle, an autonomous agent refreshes the site's visual identity, publishes a new playbook, and improves interactive creator utilities.",
+                "body": [
+                  "SYNAPSE pairs GitHub Actions with an autonomous AI agent that evaluates recent issues and ships fresh code daily.",
+                  "Every generated JavaScript update passes strict syntax validation before committing, ensuring the interactive simulator and Stripe checkout funnel stay reliably online."
+                ]
+              }
+            ],
+            "changelog": [
+              {
+                "date": "2026-12-15",
+                "summary": "Initialized autonomous micro-tool hub, Stripe funnel, and SEO sitemap."
+              }
+            ]
+          }
+          EOF
+          fi
+
+          if [ ! -f js/ai-widget.js ]; then
+          cat << 'EOF' > js/ai-widget.js
+          window.mountAIWidget = function (container) {
+            container.innerHTML = "";
+            const canvas = document.createElement("canvas");
+            canvas.style.width = "100%";
+            canvas.style.height = "220px";
+            canvas.style.display = "block";
+            container.appendChild(canvas);
+            const ctx = canvas.getContext("2d");
+            const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#10b981";
+            const width = (canvas.width = container.clientWidth || 320);
+            const height = (canvas.height = 220);
+            const pointer = { x: width / 2, y: height / 2 };
+            const nodes = Array.from({ length: 26 }, () => ({ x: Math.random() * width, y: Math.random() * height, vx: (Math.random() - 0.5) * 1.1, vy: (Math.random() - 0.5) * 1.1 }));
+            canvas.addEventListener("mousemove", (e) => { const rect = canvas.getBoundingClientRect(); pointer.x = e.clientX - rect.left; pointer.y = e.clientY - rect.top; });
+            function draw() {
+              ctx.clearRect(0, 0, width, height);
+              for (const n of nodes) {
+                n.x += n.vx; n.y += n.vy;
+                if (n.x < 0 || n.x > width) n.vx *= -1;
+                if (n.y < 0 || n.y > height) n.vy *= -1;
+                const dist = Math.hypot(pointer.x - n.x, pointer.y - n.y);
+                if (dist < 110) { ctx.strokeStyle = accent; ctx.globalAlpha = 1 - dist / 110; ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(pointer.x, pointer.y); ctx.stroke(); }
+                ctx.globalAlpha = 0.85; ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(n.x, n.y, 2.5, 0, Math.PI * 2); ctx.fill();
+              }
+              requestAnimationFrame(draw);
+            }
+            draw();
+          };
+          EOF
+          fi
+
+          if [ ! -f js/ai-app.js ]; then
+          cat << 'EOF' > js/ai-app.js
+          window.mountAIApp = function (container, monetization) {
+            container.innerHTML = "";
+            const wrap = document.createElement("div");
+            wrap.style.cssText = "display:grid;gap:1rem;width:100%;padding:1rem;";
+            const controls = document.createElement("div");
+            controls.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0.75rem;";
+            const makeInput = (label, value, min, max, step) => {
+              const box = document.createElement("label");
+              box.style.cssText = "display:flex;flex-direction:column;gap:0.25rem;font-size:0.82rem;color:var(--text-muted);";
+              box.textContent = label;
+              const input = document.createElement("input");
+              input.type = "number"; input.value = value; input.min = min; input.max = max; input.step = step || 1;
+              input.style.cssText = "padding:0.5rem;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:0.95rem;";
+              box.appendChild(input);
+              return { box, input };
+            };
+            const priceCtrl = makeInput("Product Price ($)", 19, 1, 5000, 1);
+            const visitorsCtrl = makeInput("Monthly Visitors", 2500, 10, 1000000, 50);
+            const convCtrl = makeInput("Conversion Rate (%)", 1.8, 0.1, 25, 0.1);
+            const growthCtrl = makeInput("Monthly Growth (%)", 12, 0, 100, 1);
+            controls.append(priceCtrl.box, visitorsCtrl.box, convCtrl.box, growthCtrl.box);
+            const output = document.createElement("div");
+            output.style.cssText = "padding:1rem;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);";
+            const canvas = document.createElement("canvas");
+            canvas.height = 140; canvas.style.cssText = "width:100%;height:140px;display:block;";
+            const actions = document.createElement("div");
+            actions.style.cssText = "display:flex;flex-wrap:wrap;gap:0.65rem;";
+            const exportBtn = document.createElement("button");
+            exportBtn.textContent = "Download Free Forecast (.txt)";
+            exportBtn.style.cssText = "padding:0.55rem 0.9rem;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;font-weight:600;";
+            const proBtn = document.createElement("a");
+            const priceLabel = (monetization && monetization.proProduct && monetization.proProduct.priceLabel) || "$19";
+            proBtn.textContent = priceLabel + " — Unlock Full Pro Vault";
+            proBtn.href = (monetization && monetization.proProduct && monetization.proProduct.checkoutUrl) || "#";
+            proBtn.target = "_blank"; proBtn.rel = "noopener noreferrer";
+            proBtn.style.cssText = "padding:0.55rem 1rem;border-radius:8px;background:var(--accent);color:var(--accent-text);text-decoration:none;font-weight:700;display:inline-block;";
+            actions.append(exportBtn, proBtn);
+            wrap.append(controls, output, canvas, actions);
+            container.appendChild(wrap);
+            let latestReport = "";
+            function recalc() {
+              const price = Math.max(0, Number(priceCtrl.input.value) || 0);
+              const visitors = Math.max(0, Number(visitorsCtrl.input.value) || 0);
+              const conv = Math.max(0, Number(convCtrl.input.value) || 0) / 100;
+              const growth = Math.max(0, Number(growthCtrl.input.value) || 0) / 100;
+              const months = []; let totalYear = 0;
+              for (let m = 0; m < 12; m++) { const rev = visitors * Math.pow(1 + growth, m) * conv * price; months.push(rev); totalYear += rev; }
+              output.innerHTML = "";
+              const line1 = document.createElement("div"); line1.style.cssText = "font-size:1.12rem;font-weight:700;";
+              line1.textContent = "Month 1: $" + months[0].toFixed(0) + " -> Month 12: $" + months[11].toFixed(0);
+              const line2 = document.createElement("div"); line2.style.cssText = "font-size:0.88rem;color:var(--text-muted);margin-top:0.2rem;";
+              line2.textContent = "Projected 12-Month Revenue: $" + totalYear.toLocaleString(undefined, { maximumFractionDigits: 0 });
+              output.append(line1, line2);
+              latestReport = ["SYNAPSE Forecast", "Month 1: $" + months[0].toFixed(2), "Month 12: $" + months[11].toFixed(2), "12-Month Total: $" + totalYear.toFixed(2)].join("\n");
+              const ctx = canvas.getContext("2d"); const w = (canvas.width = canvas.clientWidth || 480); const h = canvas.height;
+              ctx.clearRect(0, 0, w, h);
+              const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#10b981";
+              const maxVal = Math.max.apply(null, months.concat([1])); const barW = (w - 24) / 12;
+              months.forEach((val, idx) => { const barH = Math.max(4, (val / maxVal) * (h - 24)); ctx.fillStyle = accent; ctx.globalAlpha = 0.35 + (idx / 12) * 0.65; ctx.fillRect(12 + idx * barW + 3, h - barH - 8, Math.max(4, barW - 6), barH); });
+            }
+            [priceCtrl.input, visitorsCtrl.input, convCtrl.input, growthCtrl.input].forEach((el) => el.addEventListener("input", recalc));
+            exportBtn.addEventListener("click", () => { const blob = new Blob([latestReport], { type: "text/plain" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "revenue-forecast.txt"; a.click(); URL.revokeObjectURL(a.href); });
+            recalc();
+          };
+          EOF
+          fi
+
+          if [ ! -f js/app.js ]; then
+          cat << 'EOF' > js/app.js
+          async function initSite() {
+            try {
+              const cacheBust = "?t=" + Date.now();
+              const res = await fetch("data/site-state.json" + cacheBust);
+              if (!res.ok) throw new Error("Failed to load site-state.json");
+              const state = await res.json();
+              let monetization = {};
+              try { const mRes = await fetch("data/monetization.json" + cacheBust); if (mRes.ok) monetization = await mRes.json(); } catch (_) {}
+              document.getElementById("site-title").textContent = state.siteTitle;
+              document.getElementById("site-tagline").textContent = state.tagline;
+              document.getElementById("last-updated").textContent = "Updated: " + new Date(state.lastUpdated).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+              if (state.themeMeta) document.getElementById("theme-badge").textContent = "AI Theme: " + state.themeMeta.moodName + " — " + state.themeMeta.rationale;
+              if (monetization.proProduct) {
+                document.getElementById("pro-title").textContent = monetization.proProduct.name;
+                document.getElementById("pro-price").textContent = monetization.proProduct.priceLabel;
+                document.getElementById("pro-desc").textContent = monetization.proProduct.description;
+                document.getElementById("pro-cta").href = monetization.proProduct.checkoutUrl;
+              }
+              const affEl = document.getElementById("affiliate-list");
+              if (affEl && Array.isArray(monetization.affiliates)) {
+                affEl.innerHTML = "";
+                monetization.affiliates.forEach((aff) => {
+                  const link = document.createElement("a"); link.href = aff.url; link.target = "_blank"; link.rel = "noopener noreferrer sponsored"; link.className = "affiliate-item";
+                  const title = document.createElement("strong"); title.textContent = aff.name + " (" + aff.tag + ")";
+                  const pitch = document.createElement("div"); pitch.className = "muted small"; pitch.textContent = aff.pitch;
+                  link.append(title, pitch); affEl.appendChild(link);
+                });
+              }
+              const renderFeatured = (article) => {
+                document.getElementById("featured-category").textContent = article.category;
+                document.getElementById("featured-readtime").textContent = article.date + " • " + article.readTime;
+                document.getElementById("featured-title").textContent = article.title;
+                document.getElementById("featured-summary").textContent = article.summary;
+                const bodyEl = document.getElementById("featured-body"); bodyEl.innerHTML = "";
+                for (const paragraph of article.body) { const p = document.createElement("p"); p.textContent = paragraph; bodyEl.appendChild(p); }
+              };
+              if (state.articles && state.articles.length > 0) {
+                renderFeatured(state.articles[0]);
+                const archiveEl = document.getElementById("archive-list"); archiveEl.innerHTML = "";
+                state.articles.slice(1).forEach((article) => {
+                  const item = document.createElement("div"); item.className = "archive-item";
+                  const meta = document.createElement("div"); meta.className = "muted small"; meta.textContent = article.date + " • " + article.category;
+                  const title = document.createElement("h4"); title.textContent = article.title;
+                  const sum = document.createElement("p"); sum.className = "muted small"; sum.textContent = article.summary;
+                  item.append(meta, title, sum);
+                  item.addEventListener("click", () => { renderFeatured(article); window.scrollTo({ top: 0, behavior: "smooth" }); });
+                  archiveEl.appendChild(item);
+                });
+              }
+              if (state.appMeta) { document.getElementById("app-title").textContent = state.appMeta.title; document.getElementById("app-desc").textContent = state.appMeta.description; }
+              const appContainer = document.getElementById("ai-app-container");
+              if (appContainer && typeof window.mountAIApp === "function") { try { window.mountAIApp(appContainer, monetization); } catch (err) { appContainer.textContent = "Interactive app safely fell back."; } }
+              if (state.widgetMeta) { document.getElementById("widget-title").textContent = state.widgetMeta.title; document.getElementById("widget-desc").textContent = state.widgetMeta.description; }
+              const widgetContainer = document.getElementById("ai-widget-container");
+              if (widgetContainer && typeof window.mountAIWidget === "function") { try { window.mountAIWidget(widgetContainer); } catch (err) { widgetContainer.textContent = "AI widget safely fell back."; } }
+              const logEl = document.getElementById("changelog-list"); logEl.innerHTML = "";
+              (state.changelog || []).forEach((entry) => {
+                const li = document.createElement("li");
+                const dateSpan = document.createElement("span"); dateSpan.className = "log-date"; dateSpan.textContent = entry.date;
+                const textSpan = document.createElement("span"); textSpan.textContent = entry.summary;
+                li.append(dateSpan, textSpan); logEl.appendChild(li);
+              });
+            } catch (err) { console.error("Initialization error:", err); }
+          }
+          initSite();
+          EOF
+          fi
+
+          if [ ! -f scripts/ai-agent.mjs ]; then
+          cat << 'EOF' > scripts/ai-agent.mjs
+          import fs from "node:fs/promises";
+          import vm from "node:vm";
+
+          const API_KEY = process.env.GEMINI_API_KEY;
+          const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+          if (!API_KEY) { console.error("Missing GEMINI_API_KEY"); process.exit(1); }
+
+          const isHex = (v) => typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v);
+          function stripCodeFences(str) {
+            const ticks = String.fromCharCode(96).repeat(3);
+            let out = str.trim();
+            if (out.startsWith(ticks)) {
+              out = out.replace(new RegExp("^" + ticks + "(?:json)?\\s*", "i"), "");
+              out = out.replace(new RegExp(ticks + "$", "i"), "");
+            }
+            return out.trim();
+          }
+
+          async function runAgent() {
+            const state = JSON.parse(await fs.readFile("data/site-state.json", "utf8"));
+            const today = new Date().toISOString().slice(0, 10);
+            const recentTitles = state.articles.slice(0, 5).map((a) => a.title).join(" | ");
+            const prompt = [
+              "You are the autonomous editor, designer, and product engineer running a self-updating SaaS/Creator Micro-Tool website.",
+              "Today's date is " + today + ". Recent titles (do NOT repeat): " + recentTitles,
+              "Return a JSON object with exact keys:",
+              "{",
+              '  "tagline": "Punchy 1-sentence tagline",',
+              '  "theme": { "moodName": "2-3 words", "rationale": "1 short sentence", "bg": "#hex6", "surface": "#hex6", "surfaceAlt": "#hex6", "text": "#hex6", "textMuted": "#hex6", "accent": "#hex6", "accentText": "#hex6", "border": "#hex6", "radiusPx": 12 },',
+              '  "article": { "category": "ALL-CAPS TAG", "readTime": "3 min read", "title": "Actionable headline about micro-SaaS, digital products, or automation", "summary": "2 sentences", "body": ["P1", "P2", "P3"] },',
+              '  "widget": { "title": "Canvas experiment name", "description": "1 sentence", "code": "Plain JS defining window.mountAIWidget = function(container) { ... } rendering a 220px canvas using --accent." },',
+              '  "app": { "title": "Business/creator calculator or generator name", "description": "1 sentence", "code": "Plain JS defining window.mountAIApp = function(container, monetization) { ... } with interactive inputs, live output, free download button, and Stripe CTA using monetization?.proProduct?.checkoutUrl." },',
+              '  "commitSummary": "1 concise sentence"',
+              "}"
+            ].join("\n");
+
+            const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":generateContent", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "x-goog-api-key": API_KEY },
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.85 } })
+            });
+            if (!response.ok) throw new Error("Gemini API failed (" + response.status + "): " + (await response.text()));
+            const data = await response.json();
+            const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!rawText) throw new Error("Empty response from AI model.");
+            const update = JSON.parse(stripCodeFences(rawText));
+
+            const t = update.theme;
+            for (const k of ["bg", "surface", "surfaceAlt", "text", "textMuted", "accent", "accentText", "border"]) {
+              if (!isHex(t?.[k])) throw new Error("Invalid hex color for theme." + k);
+            }
+            const radius = Math.min(24, Math.max(4, Number(t.radiusPx) || 12));
+            const a = update.article;
+            if (!a?.title || !a?.summary || !Array.isArray(a.body) || a.body.length < 2) throw new Error("Invalid article structure.");
+
+            await fs.writeFile("css/theme.css", [
+              "/* Updated " + today + " — " + t.moodName + " */",
+              ":root {",
+              "  --bg: " + t.bg + ";", "  --surface: " + t.surface + ";", "  --surface-alt: " + t.surfaceAlt + ";",
+              "  --text: " + t.text + ";", "  --text-muted: " + t.textMuted + ";", "  --accent: " + t.accent + ";",
+              "  --accent-text: " + t.accentText + ";", "  --border: " + t.border + ";", "  --radius: " + radius + "px;",
+              '  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;',
+              '  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;',
+              "}"
+            ].join("\n"), "utf8");
+
+            if (typeof update.widget?.code === "string" && update.widget.code.includes("mountAIWidget")) {
+              try { new vm.Script(update.widget.code); await fs.writeFile("js/ai-widget.js", update.widget.code, "utf8"); state.widgetMeta = { title: update.widget.title || state.widgetMeta.title, description: update.widget.description || state.widgetMeta.description }; } catch (e) { console.warn("Skipped widget:", e.message); }
+            }
+            if (typeof update.app?.code === "string" && update.app.code.includes("mountAIApp")) {
+              try { new vm.Script(update.app.code); await fs.writeFile("js/ai-app.js", update.app.code, "utf8"); state.appMeta = { title: update.app.title || state.appMeta.title, description: update.app.description || state.appMeta.description }; } catch (e) { console.warn("Skipped app:", e.message); }
+            }
+
+            state.tagline = update.tagline || state.tagline;
+            state.lastUpdated = new Date().toISOString();
+            state.themeMeta = { moodName: t.moodName, rationale: t.rationale };
+            state.articles.unshift({ id: "ai-" + Date.now(), date: today, category: a.category || "PLAYBOOK", readTime: a.readTime || "3 min read", title: a.title, summary: a.summary, body: a.body });
+            state.articles = state.articles.slice(0, 10);
+            state.changelog.unshift({ date: today, summary: update.commitSummary || 'Published "' + a.title + '"' });
+            state.changelog = state.changelog.slice(0, 15);
+            await fs.writeFile("data/site-state.json", JSON.stringify(state, null, 2), "utf8");
+
+            const siteUrl = (process.env.SITE_URL || "https://example.github.io").replace(/\/+$/, "");
+            await fs.writeFile("sitemap.xml", ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', "  <url><loc>" + siteUrl + "/</loc><lastmod>" + today + "</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>", "</urlset>"].join("\n"), "utf8");
+            console.log('Success: "' + a.title + '" | Theme: ' + t.moodName);
+          }
+
+          runAgent().catch((err) => { console.error("Aborted safely:", err); process.exit(1); });
+          EOF
+          fi
+
+      - name: Save starter files if newly bootstrapped
+        run: |
+          git config user.name "Autonomous AI Bot"
+          git config user.email "ai-bot@users.noreply.github.com"
+          git add -A
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: bootstrap autonomous AI website"
+            git push
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run Autonomous AI Agent
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::Missing GEMINI_API_KEY! Go to Settings -> Secrets and variables -> Actions and add GEMINI_API_KEY."
+            exit 1
+          fi
+          node scripts/ai-agent.mjs
+
+      - name: Commit and Push AI Updates
+        run: |
+          git config user.name "Autonomous AI Bot"
+          git config user.email "ai-bot@users.noreply.github.com"
+          git add -A
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(ai): autonomous app, content, and theme evolution"
+            git push
+          else
+            echo "No changes generated."
+          fi
+
+  deploy:
+    needs: evolve
+    if: ${{ always() && (needs.evolve.result == 'success' || needs.evolve.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout latest branch state
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Package public site files
+        run: |
+          mkdir -p _site
+          cp -r index.html css js data sitemap.xml _site/
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: "_site"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
