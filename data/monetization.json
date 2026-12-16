@@ -1,0 +1,17 @@
+{
+  "proProduct": {
+    "name": "SYNAPSE Pro Automation & Template Vault",
+    "priceLabel": "$19 One-Time",
+    "description": "Unlock downloadable financial models, automation scripts, and pro creator workflows via instant Stripe checkout.",
+    "checkoutUrl": "https://buy.stripe.com/REPLACE_WITH_YOUR_STRIPE_LINK"
+  },
+  "affiliates": [
+    {
+      "id": "aff-1",
+      "tag": "PARTNER TOOL",
+      "name": "Cloudflare Workers & R2",
+      "pitch": "Optional serverless hosting & protected digital file delivery.",
+      "url": "https://cloudflare.com"
+    }
+  ]
+}

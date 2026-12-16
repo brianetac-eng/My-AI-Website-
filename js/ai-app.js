@@ -1,0 +1,64 @@
+window.mountAIApp = function (container, monetization) {
+  container.innerHTML = "";
+  const wrap = document.createElement("div");
+  wrap.style.cssText = "display:grid;gap:1rem;width:100%;padding:1rem;";
+  const controls = document.createElement("div");
+  controls.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0.75rem;";
+  const makeInput = (label, value, min, max, step) => {
+    const box = document.createElement("label");
+    box.style.cssText = "display:flex;flex-direction:column;gap:0.25rem;font-size:0.82rem;color:var(--text-muted);";
+    box.textContent = label;
+    const input = document.createElement("input");
+    input.type = "number"; input.value = value; input.min = min; input.max = max; input.step = step || 1;
+    input.style.cssText = "padding:0.5rem;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:0.95rem;";
+    box.appendChild(input);
+    return { box, input };
+  };
+  const priceCtrl = makeInput("Product Price ($)", 19, 1, 5000, 1);
+  const visitorsCtrl = makeInput("Monthly Visitors", 2500, 10, 1000000, 50);
+  const convCtrl = makeInput("Conversion Rate (%)", 1.8, 0.1, 25, 0.1);
+  const growthCtrl = makeInput("Monthly Growth (%)", 12, 0, 100, 1);
+  controls.append(priceCtrl.box, visitorsCtrl.box, convCtrl.box, growthCtrl.box);
+  const output = document.createElement("div");
+  output.style.cssText = "padding:1rem;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);";
+  const canvas = document.createElement("canvas");
+  canvas.height = 140; canvas.style.cssText = "width:100%;height:140px;display:block;";
+  const actions = document.createElement("div");
+  actions.style.cssText = "display:flex;flex-wrap:wrap;gap:0.65rem;";
+  const exportBtn = document.createElement("button");
+  exportBtn.textContent = "Download Free Forecast (.txt)";
+  exportBtn.style.cssText = "padding:0.55rem 0.9rem;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;font-weight:600;";
+  const proBtn = document.createElement("a");
+  const priceLabel = (monetization && monetization.proProduct && monetization.proProduct.priceLabel) || "$19";
+  proBtn.textContent = priceLabel + " — Unlock Full Pro Vault";
+  proBtn.href = (monetization && monetization.proProduct && monetization.proProduct.checkoutUrl) || "#";
+  proBtn.target = "_blank"; proBtn.rel = "noopener noreferrer";
+  proBtn.style.cssText = "padding:0.55rem 1rem;border-radius:8px;background:var(--accent);color:var(--accent-text);text-decoration:none;font-weight:700;display:inline-block;";
+  actions.append(exportBtn, proBtn);
+  wrap.append(controls, output, canvas, actions);
+  container.appendChild(wrap);
+  let latestReport = "";
+  function recalc() {
+    const price = Math.max(0, Number(priceCtrl.input.value) || 0);
+    const visitors = Math.max(0, Number(visitorsCtrl.input.value) || 0);
+    const conv = Math.max(0, Number(convCtrl.input.value) || 0) / 100;
+    const growth = Math.max(0, Number(growthCtrl.input.value) || 0) / 100;
+    const months = []; let totalYear = 0;
+    for (let m = 0; m < 12; m++) { const rev = visitors * Math.pow(1 + growth, m) * conv * price; months.push(rev); totalYear += rev; }
+    output.innerHTML = "";
+    const line1 = document.createElement("div"); line1.style.cssText = "font-size:1.12rem;font-weight:700;";
+    line1.textContent = "Month 1: $" + months[0].toFixed(0) + " -> Month 12: $" + months[11].toFixed(0);
+    const line2 = document.createElement("div"); line2.style.cssText = "font-size:0.88rem;color:var(--text-muted);margin-top:0.2rem;";
+    line2.textContent = "Projected 12-Month Revenue: $" + totalYear.toLocaleString(undefined, { maximumFractionDigits: 0 });
+    output.append(line1, line2);
+    latestReport = ["SYNAPSE Forecast", "Month 1: $" + months[0].toFixed(2), "Month 12: $" + months[11].toFixed(2), "12-Month Total: $" + totalYear.toFixed(2)].join("\n");
+    const ctx = canvas.getContext("2d"); const w = (canvas.width = canvas.clientWidth || 480); const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#10b981";
+    const maxVal = Math.max.apply(null, months.concat([1])); const barW = (w - 24) / 12;
+    months.forEach((val, idx) => { const barH = Math.max(4, (val / maxVal) * (h - 24)); ctx.fillStyle = accent; ctx.globalAlpha = 0.35 + (idx / 12) * 0.65; ctx.fillRect(12 + idx * barW + 3, h - barH - 8, Math.max(4, barW - 6), barH); });
+  }
+  [priceCtrl.input, visitorsCtrl.input, convCtrl.input, growthCtrl.input].forEach((el) => el.addEventListener("input", recalc));
+  exportBtn.addEventListener("click", () => { const blob = new Blob([latestReport], { type: "text/plain" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "revenue-forecast.txt"; a.click(); URL.revokeObjectURL(a.href); });
+  recalc();
+};
