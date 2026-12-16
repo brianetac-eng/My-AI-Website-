@@ -5,101 +5,83 @@ window.mountAIWidget = function(container) {
   canvas.style.height = '220px';
   canvas.style.display = 'block';
   canvas.style.borderRadius = '8px';
-  canvas.style.background = 'radial-gradient(circle at center, #171d26 0%, #0c0e12 100%)';
+  canvas.style.background = '#0d131c';
   container.appendChild(canvas);
 
   const ctx = canvas.getContext('2d');
   let animId;
-  let width, height;
-  let nodes = [];
-  let mouse = { x: -100, y: -100, active: false };
+  const dpr = window.devicePixelRatio || 1;
 
   function resize() {
-    const rect = canvas.getBoundingClientRect();
-    width = canvas.width = rect.width * (window.devicePixelRatio || 1);
-    height = canvas.height = 220 * (window.devicePixelRatio || 1);
-    ctx.scale(window.devicePixelRatio || 1, window.devicePixelRatio || 1);
-    initNodes(rect.width, 220);
+    canvas.width = canvas.clientWidth * dpr;
+    canvas.height = canvas.clientHeight * dpr;
   }
+  resize();
+  window.addEventListener('resize', resize);
 
-  function initNodes(w, h) {
-    nodes = [];
-    const count = Math.floor(w / 22);
-    for (let i = 0; i < count; i++) {
-      nodes.push({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        vx: (Math.random() - 0.5) * 0.8,
-        vy: (Math.random() - 0.5) * 0.8,
-        radius: Math.random() * 2 + 1.5,
-        pulse: Math.random() * Math.PI
-      });
-    }
+  const lanes = 14;
+  const blocks = [];
+  for (let i = 0; i < 48; i++) {
+    blocks.push({
+      lane: Math.floor(Math.random() * lanes),
+      x: Math.random() * 500,
+      w: 24 + Math.random() * 40,
+      speed: 1.2 + Math.random() * 2,
+      isHit: Math.random() > 0.28
+    });
   }
-
-  canvas.addEventListener('mousemove', (e) => {
-    const r = canvas.getBoundingClientRect();
-    mouse.x = e.clientX - r.left;
-    mouse.y = e.clientY - r.top;
-    mouse.active = true;
-  });
-  canvas.addEventListener('mouseleave', () => { mouse.active = false; });
 
   function draw() {
-    const rect = canvas.getBoundingClientRect();
-    const w = rect.width;
-    const h = 220;
+    const w = canvas.width / dpr;
+    const h = canvas.height / dpr;
+    ctx.save();
+    ctx.scale(dpr, dpr);
     ctx.clearRect(0, 0, w, h);
 
-    const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#f59e0b';
-
-    for (let i = 0; i < nodes.length; i++) {
-      const p = nodes[i];
-      p.x += p.vx;
-      p.y += p.vy;
-      p.pulse += 0.04;
-
-      if (p.x < 0 || p.x > w) p.vx *= -1;
-      if (p.y < 0 || p.y > h) p.vy *= -1;
-
-      if (mouse.active) {
-        const dx = mouse.x - p.x;
-        const dy = mouse.y - p.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 80) {
-          p.x -= (dx / dist) * 0.5;
-          p.y -= (dy / dist) * 0.5;
-        }
-      }
-
-      for (let j = i + 1; j < nodes.length; j++) {
-        const p2 = nodes[j];
-        const dx = p.x - p2.x;
-        const dy = p.y - p2.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 65) {
-          ctx.beginPath();
-          ctx.strokeStyle = accentColor;
-          ctx.globalAlpha = (1 - dist / 65) * 0.35;
-          ctx.lineWidth = 0.8;
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(p2.x, p2.y);
-          ctx.stroke();
-        }
-      }
-
-      const rPulse = p.radius + Math.sin(p.pulse) * 0.8;
+    const laneH = h / lanes;
+    for (let l = 0; l < lanes; l++) {
+      ctx.strokeStyle = '#182433';
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.globalAlpha = 0.85;
-      ctx.fillStyle = accentColor;
-      ctx.arc(p.x, p.y, Math.max(0.5, rPulse), 0, Math.PI * 2);
-      ctx.fill();
+      ctx.moveTo(0, l * laneH);
+      ctx.lineTo(w, l * laneH);
+      ctx.stroke();
     }
-    ctx.globalAlpha = 1.0;
+
+    blocks.forEach(b => {
+      b.x += b.speed;
+      if (b.x > w + 60) {
+        b.x = -b.w - 10;
+        b.lane = Math.floor(Math.random() * lanes);
+        b.isHit = Math.random() > 0.25;
+      }
+      const y = b.lane * laneH + 3;
+      const height = laneH - 6;
+      if (b.isHit) {
+        ctx.fillStyle = '#f59e0b';
+        ctx.shadowColor = 'rgba(245, 158, 11, 0.4)';
+        ctx.shadowBlur = 6;
+      } else {
+        ctx.fillStyle = '#2e4159';
+        ctx.shadowBlur = 0;
+      }
+      ctx.beginPath();
+      ctx.roundRect(b.x, y, b.w, height, 3);
+      ctx.fill();
+    });
+
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#8295ab';
+    ctx.font = '10px monospace';
+    ctx.fillText('CACHE HIT RATIO: ~78.4% | EDGE LATENCY: 142ms', 12, h - 10);
+
+    ctx.restore();
     animId = requestAnimationFrame(draw);
   }
-
-  window.addEventListener('resize', resize);
-  resize();
   draw();
+
+  return function cleanup() {
+    cancelAnimationFrame(animId);
+    window.removeEventListener('resize', resize);
+  };
 };

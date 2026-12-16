@@ -1,13 +1,13 @@
-/* Updated 2026-12-16 — Kinetic Amber */
+/* Updated 2026-12-16 — Phosphor Precision */
 :root {
-  --bg: #0c0e12;
-  --surface: #141820;
-  --surface-alt: #1b212c;
-  --text: #f3f5f8;
-  --text-muted: #8b95a5;
+  --bg: #090d14;
+  --surface: #121824;
+  --surface-alt: #1a2436;
+  --text: #f1f5f9;
+  --text-muted: #8295ab;
   --accent: #f59e0b;
-  --accent-text: #0c0e12;
-  --border: #273142;
+  --accent-text: #090d14;
+  --border: #243247;
   --radius: 10px;
   --font-display: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
