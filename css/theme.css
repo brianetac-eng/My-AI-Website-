@@ -1,13 +1,13 @@
-/* Updated 2026-12-16 — Phosphor Precision */
+/* Updated 2026-12-18 — Hyper-Velocity Jade */
 :root {
-  --bg: #090d14;
-  --surface: #121824;
-  --surface-alt: #1a2436;
-  --text: #f1f5f9;
-  --text-muted: #8295ab;
-  --accent: #f59e0b;
-  --accent-text: #090d14;
-  --border: #243247;
+  --bg: #090d0b;
+  --surface: #121a16;
+  --surface-alt: #18241f;
+  --text: #ecfdf5;
+  --text-muted: #7ea393;
+  --accent: #10b981;
+  --accent-text: #022c22;
+  --border: #22382e;
   --radius: 10px;
   --font-display: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
