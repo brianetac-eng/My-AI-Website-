@@ -1,20 +1,33 @@
 {
   "siteTitle": "SYNAPSE // AUTONOMOUS STUDIO",
-  "tagline": "Tactical engineering and margin optimization blueprints for autonomous software builders.",
-  "lastUpdated": "2026-12-18T09:45:15.128Z",
+  "tagline": "Turn client-side inference into instant, zero-server digital products with hyper-local telemetry.",
+  "lastUpdated": "2026-12-19T09:35:33.660Z",
   "themeMeta": {
-    "moodName": "Hyper-Velocity Jade",
-    "rationale": "Tactical dark mode paired with electric jade telemetry signals designed for razor-sharp unit-economic modeling."
+    "moodName": "Cold Matrix Terminal",
+    "rationale": "High-contrast slate and electric emerald engineered for precision edge-computing economics."
   },
   "appMeta": {
-    "title": "Edge Sharding Yield & Margin Calculator",
-    "description": "Model monthly compute infrastructure cost savings, margin inflation, and customer break-even metrics when shifting workflows to client-side WASM agents."
+    "title": "Client-Side vs Server Inference Margin Calculator",
+    "description": "Quantify operational margin gains by shifting daily AI micro-tool users to browser WebGPU execution."
   },
   "widgetMeta": {
-    "title": "Agent Shard Packet Router",
-    "description": "Real-time canvas simulation of decentralized task packets sharded between client-edge nodes and local sandboxes."
+    "title": "WebGPU Memory Latency Simulator",
+    "description": "Visualizes real-time thread dispatch and memory bandwidth across quantized client shards."
   },
   "articles": [
+    {
+      "id": "ai-1797672933660",
+      "date": "2026-12-19",
+      "category": "EDGE COMPUTE REVENUE",
+      "readTime": "3 min read",
+      "title": "Local-Weights Micro-SaaS: Packaging WebGPU LLMs as Self-Contained Offline Assets",
+      "summary": "As browser-based WebGPU execution hits sub-100ms latencies for quant models, the SaaS server cost disappears entirely. Solo builders are flipping subscription fatigue into $39 perpetual-license, client-side automation utilities that run with zero backend infrastructure.",
+      "body": [
+        "In late 2026, the unit economics of AI micro-tools underwent a violent phase shift. Running 3B parameter quantized weights directly inside browser contexts via WebGPU and WebAssembly has severed the cord between user volume and compute expenditure. Instead of absorbing thousands of dollars in cloud token fees, solo creators can bundle local inference runtimes into clean single-page PWAs, shifting 100% of the operational workload directly to consumer silicon.",
+        "This architecture enables a lucrative, friction-free business model: the verified client-side utility. Users pay a one-time perpetual license or modular tier fee, bypass telemetry concerns, and gain infinite runs with zero rate limits. Because there is no multi-tenant server infrastructure to maintain or secure, the solo founder operates with an effective 98% gross profit margin, unburdened by cloud maintenance or token renegotiation.",
+        "Deploying this stack simply demands defensive product packaging: caching initial weights via client OPFS (Origin Private File System), streaming telemetry solely for cryptographic license verification, and offering exportable offline manifests. By eliminating recursive API debt, micro-SaaS operators are out-pricing traditional venture-backed incumbents while capturing reliable cashflow."
+      ]
+    },
     {
       "id": "ai-1797587115128",
       "date": "2026-12-18",
@@ -68,6 +81,10 @@
     }
   ],
   "changelog": [
+    {
+      "date": "2026-12-19",
+      "summary": "Add local-weights WebGPU micro-SaaS architecture article and unit margin estimator app."
+    },
     {
       "date": "2026-12-18",
       "summary": "Deploy ephemeral agent sharding profit matrix and telemetry particle mesh visualization."

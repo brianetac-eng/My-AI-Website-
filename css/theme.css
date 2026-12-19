@@ -1,14 +1,14 @@
-/* Updated 2026-12-18 — Hyper-Velocity Jade */
+/* Updated 2026-12-19 — Cold Matrix Terminal */
 :root {
-  --bg: #090d0b;
-  --surface: #121a16;
-  --surface-alt: #18241f;
-  --text: #ecfdf5;
-  --text-muted: #7ea393;
-  --accent: #10b981;
-  --accent-text: #022c22;
-  --border: #22382e;
-  --radius: 10px;
+  --bg: #090d12;
+  --surface: #111822;
+  --surface-alt: #172331;
+  --text: #eaf2f8;
+  --text-muted: #829ab1;
+  --accent: #00ff9d;
+  --accent-text: #042314;
+  --border: #243647;
+  --radius: 8px;
   --font-display: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
