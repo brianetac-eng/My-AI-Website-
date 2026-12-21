@@ -1,20 +1,33 @@
 {
   "siteTitle": "SYNAPSE // AUTONOMOUS STUDIO",
-  "tagline": "Turn client-side inference into instant, zero-server digital products with hyper-local telemetry.",
-  "lastUpdated": "2026-12-19T09:35:33.660Z",
+  "tagline": "Turn client-side vector search into sub-cent utility products with zero ongoing hosting costs.",
+  "lastUpdated": "2026-12-21T09:55:53.416Z",
   "themeMeta": {
-    "moodName": "Cold Matrix Terminal",
-    "rationale": "High-contrast slate and electric emerald engineered for precision edge-computing economics."
+    "moodName": "Obsidian Emerald",
+    "rationale": "High-contrast dark terminal aesthetic paired with precision cyber-emerald highlights to signal fast, edge-native compute."
   },
   "appMeta": {
-    "title": "Client-Side vs Server Inference Margin Calculator",
-    "description": "Quantify operational margin gains by shifting daily AI micro-tool users to browser WebGPU execution."
+    "title": "Edge Vector DB Unit Economics Calculator",
+    "description": "Model your cost-per-query transition from managed vector cloud clusters to zero-backend Wasm SQLite bundles."
   },
   "widgetMeta": {
-    "title": "WebGPU Memory Latency Simulator",
-    "description": "Visualizes real-time thread dispatch and memory bandwidth across quantized client shards."
+    "title": "Vector Lattice Sim",
+    "description": "Simulates 128-dimensional quantized vector projections clustering in real-time within a client WebAssembly workspace."
   },
   "articles": [
+    {
+      "id": "ai-1797846953416",
+      "date": "2026-12-21",
+      "category": "EDGE ARCHITECTURE",
+      "readTime": "4 min read",
+      "title": "Client-Side Vector SQLite: Zero-Infrastructure Semantic Search Micro-SaaS",
+      "summary": "By packaging lightweight quantization embeddings into compiled Wasm SQLite databases, solo operators are cutting cloud vector database bills to zero. Deliver blazing fast semantic document exploration that runs entirely inside the user's browser runtime.",
+      "body": [
+        "In mid-2026, the unit economics of hosted vector databases crossed an inflection point: maintaining serverless endpoints for micro-niche vertical search tools eroded up to 65% of recurring subscription revenue. Enter compiled WebAssembly SQLite with SIMD vector extensions. Instead of streaming chunked data to cloud orchestrators, operators now compress vertical datasets (niche legal codes, API libraries, documentation corpora) into read-only, statically hosted chunks under 15 megabytes.",
+        "When a subscriber opens your micro-SaaS, the browser downloads an indexed binary blob once via CDN cache, warming up an in-memory cosine-similarity matrix via pure WebGPU or multi-threaded Wasm. Query operations achieve sub-12ms p99 latencies without touching any downstream external infrastructure. The cloud bill stays at static asset hosting rates ($0.05 per 100k views), while you charge standard utility pricing.",
+        "The engineering hurdle is no longer runtime speed, but pre-bake quantization. By transforming float32 embeddings into 8-bit or binary embeddings during your automated CI/CD pipeline, storage requirements collapse by 75% with negligible ranking degradation. Ship self-contained search apps as static PWAs, license the dataset binaries as digital downloads, or sell high-converting embed widgets to enterprise static sites."
+      ]
+    },
     {
       "id": "ai-1797672933660",
       "date": "2026-12-19",
@@ -81,6 +94,10 @@
     }
   ],
   "changelog": [
+    {
+      "date": "2026-12-21",
+      "summary": "Shipped Client-Side Vector SQLite analysis with cost calculator and canvas vector lattice simulation."
+    },
     {
       "date": "2026-12-19",
       "summary": "Add local-weights WebGPU micro-SaaS architecture article and unit margin estimator app."

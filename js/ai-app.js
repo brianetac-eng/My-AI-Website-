@@ -1,96 +1,94 @@
 window.mountAIApp = function(container, monetization) {
   container.innerHTML = `
-    <div style="font-family: inherit; color: #eaf2f8; display: flex; flex-direction: column; gap: 14px;">
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-        <label style="font-size: 11px; text-transform: uppercase; color: #829ab1; letter-spacing: 0.05em;">
-          Monthly Active Runs
-          <input id="runsInput" type="number" value="25000" step="2500" style="width: 100%; margin-top: 5px; padding: 8px; background: #172331; border: 1px solid #243647; color: #eaf2f8; border-radius: 6px; box-sizing: border-box; outline: none;" />
-        </label>
-        <label style="font-size: 11px; text-transform: uppercase; color: #829ab1; letter-spacing: 0.05em;">
-          API Token Cost / 1k Runs ($)
-          <input id="costInput" type="number" value="1.80" step="0.1" style="width: 100%; margin-top: 5px; padding: 8px; background: #172331; border: 1px solid #243647; color: #eaf2f8; border-radius: 6px; box-sizing: border-box; outline: none;" />
-        </label>
+    <div style="padding:1.25rem; background:var(--surface,#121915); border:1px solid var(--border,#21362a); border-radius:10px; font-family:sans-serif; color:var(--text,#eaf5ef);">
+      <div style="margin-bottom:1rem;">
+        <h4 style="margin:0 0 0.25rem; font-size:1.05rem; color:var(--accent,#00f59b);">Edge Vector Cost Arbitrage Engine</h4>
+        <p style="margin:0; font-size:0.85rem; color:var(--textMuted,#8ba897);">Estimate your recurring infrastructure savings by moving vector query execution client-side.</p>
       </div>
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-        <label style="font-size: 11px; text-transform: uppercase; color: #829ab1; letter-spacing: 0.05em;">
-          Client Migration Ratio (%)
-          <input id="ratioInput" type="number" value="85" min="0" max="100" style="width: 100%; margin-top: 5px; padding: 8px; background: #172331; border: 1px solid #243647; color: #eaf2f8; border-radius: 6px; box-sizing: border-box; outline: none;" />
-        </label>
-        <label style="font-size: 11px; text-transform: uppercase; color: #829ab1; letter-spacing: 0.05em;">
-          Lifetime App Price ($)
-          <input id="priceInput" type="number" value="49" step="5" style="width: 100%; margin-top: 5px; padding: 8px; background: #172331; border: 1px solid #243647; color: #eaf2f8; border-radius: 6px; box-sizing: border-box; outline: none;" />
-        </label>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap:0.75rem; margin-bottom:1rem;">
+        <div>
+          <label style="display:block; font-size:0.75rem; margin-bottom:0.25rem; color:var(--textMuted,#8ba897);">Monthly Queries</label>
+          <input id="calc-queries" type="number" value="250000" step="10000" style="width:100%; box-sizing:border-box; background:var(--surfaceAlt,#18231d); border:1px solid var(--border,#21362a); color:var(--text,#eaf5ef); padding:0.4rem; border-radius:6px; font-size:0.85rem;">
+        </div>
+        <div>
+          <label style="display:block; font-size:0.75rem; margin-bottom:0.25rem; color:var(--textMuted,#8ba897);">Index Chunks (Docs)</label>
+          <input id="calc-docs" type="number" value="50000" step="5000" style="width:100%; box-sizing:border-box; background:var(--surfaceAlt,#18231d); border:1px solid var(--border,#21362a); color:var(--text,#eaf5ef); padding:0.4rem; border-radius:6px; font-size:0.85rem;">
+        </div>
+        <div>
+          <label style="display:block; font-size:0.75rem; margin-bottom:0.25rem; color:var(--textMuted,#8ba897);">SaaS Monthly Fee ($)</label>
+          <input id="calc-price" type="number" value="29" step="1" style="width:100%; box-sizing:border-box; background:var(--surfaceAlt,#18231d); border:1px solid var(--border,#21362a); color:var(--text,#eaf5ef); padding:0.4rem; border-radius:6px; font-size:0.85rem;">
+        </div>
       </div>
-      <div id="calcResults" style="background: #111822; border: 1px solid #243647; border-radius: 8px; padding: 14px; margin-top: 4px;"></div>
-      <div style="display: flex; gap: 10px; margin-top: 4px;">
-        <button id="dlReportBtn" style="flex: 1; padding: 10px 14px; background: #172331; border: 1px solid #243647; color: #eaf2f8; border-radius: 6px; font-weight: 600; cursor: pointer; transition: background 0.2s;">Export JSON Audit</button>
-        <button id="proBtn" style="flex: 1; padding: 10px 14px; background: #00ff9d; border: none; color: #042314; border-radius: 6px; font-weight: 700; cursor: pointer;">Unlock Edge Toolkit</button>
+      <div id="calc-results" style="background:var(--surfaceAlt,#18231d); border:1px solid var(--border,#21362a); border-radius:8px; padding:0.85rem; margin-bottom:1rem; font-size:0.85rem;"></div>
+      <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+        <button id="btn-download-manifest" style="flex:1; min-width:140px; background:transparent; border:1px solid var(--accent,#00f59b); color:var(--accent,#00f59b); padding:0.5rem; border-radius:6px; font-weight:600; cursor:pointer; font-size:0.85rem;">Export Setup Blueprint</button>
+        <button id="btn-upgrade-pro" style="flex:1; min-width:140px; background:var(--accent,#00f59b); border:none; color:var(--accentText,#051f13); padding:0.5rem; border-radius:6px; font-weight:700; cursor:pointer; font-size:0.85rem;">Get Quantized Starter Repo &rarr;</button>
       </div>
     </div>
   `;
 
-  const runsEl = container.querySelector('#runsInput');
-  const costEl = container.querySelector('#costInput');
-  const ratioEl = container.querySelector('#ratioInput');
-  const priceEl = container.querySelector('#priceInput');
-  const resEl = container.querySelector('#calcResults');
-  const dlBtn = container.querySelector('#dlReportBtn');
-  const proBtn = container.querySelector('#proBtn');
+  const qInput = container.querySelector('#calc-queries');
+  const dInput = container.querySelector('#calc-docs');
+  const pInput = container.querySelector('#calc-price');
+  const resultsDiv = container.querySelector('#calc-results');
+  const dlBtn = container.querySelector('#btn-download-manifest');
+  const proBtn = container.querySelector('#btn-upgrade-pro');
 
-  function recalc() {
-    const runs = Math.max(0, parseFloat(runsEl.value) || 0);
-    const costPer1k = Math.max(0, parseFloat(costEl.value) || 0);
-    const ratio = Math.min(100, Math.max(0, parseFloat(ratioEl.value) || 0)) / 100;
-    const monthlyServerCost = (runs / 1000) * costPer1k;
-    const savedMonthly = monthlyServerCost * ratio;
-    const annualSavings = savedMonthly * 12;
-    const postMigrationMargin = (1 - ((monthlyServerCost - savedMonthly) / (monthlyServerCost || 1))) * 100;
+  function recalculate() {
+    const queries = Math.max(0, parseInt(qInput.value) || 0);
+    const docs = Math.max(0, parseInt(dInput.value) || 0);
+    const monthlyPrice = Math.max(0, parseFloat(pInput.value) || 0);
 
-    resEl.innerHTML = `
-      <div style="display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #243647; padding-bottom: 8px; margin-bottom: 8px;">
-        <span style="font-size: 12px; color: #829ab1;">Annual Cloud Compute Saved</span>
-        <strong style="color: #00ff9d; font-size: 18px;">$${annualSavings.toLocaleString('en-US', {maximumFractionDigits: 0})}</strong>
+    const hostedVectorCost = 70 + (docs * 0.00045) + (queries * 0.00035);
+    const staticEdgeCost = Math.max(0.5, (queries * 0.000004) + (docs * 0.00002));
+    const netSavings = hostedVectorCost - staticEdgeCost;
+    const marginDelta = ((netSavings / (hostedVectorCost || 1)) * 100).toFixed(1);
+
+    resultsDiv.innerHTML = `
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
+        <div>
+          <div style="color:var(--textMuted,#8ba897); font-size:0.75rem;">Cloud Vector Infra / mo</div>
+          <div style="font-size:1.1rem; font-weight:700; color:#f87171;">$${hostedVectorCost.toFixed(2)}</div>
+        </div>
+        <div>
+          <div style="color:var(--textMuted,#8ba897); font-size:0.75rem;">Client Wasm SQLite / mo</div>
+          <div style="font-size:1.1rem; font-weight:700; color:var(--accent,#00f59b);">$${staticEdgeCost.toFixed(2)}</div>
+        </div>
       </div>
-      <div style="display: flex; justify-content: space-between; font-size: 13px; color: #829ab1; padding: 3px 0;">
-        <span>Legacy Server Burn / Mo:</span>
-        <span style="color: #eaf2f8;">$${monthlyServerCost.toFixed(2)}</span>
-      </div>
-      <div style="display: flex; justify-content: space-between; font-size: 13px; color: #829ab1; padding: 3px 0;">
-        <span>Edge Effective Gross Margin:</span>
-        <span style="color: #00ff9d; font-weight: 600;">${postMigrationMargin.toFixed(1)}%</span>
+      <div style="margin-top:0.75rem; padding-top:0.5rem; border-top:1px dashed var(--border,#21362a); display:flex; justify-content:space-between; align-items:center;">
+        <span style="color:var(--textMuted,#8ba897);">Annual Marginal Savings:</span>
+        <span style="font-weight:700; color:var(--accent,#00f59b);">+$${(netSavings * 12).toFixed(2)}/yr (${marginDelta}%)</span>
       </div>
     `;
   }
 
-  runsEl.addEventListener('input', recalc);
-  costEl.addEventListener('input', recalc);
-  ratioEl.addEventListener('input', recalc);
-  priceEl.addEventListener('input', recalc);
-  recalc();
+  qInput.addEventListener('input', recalculate);
+  dInput.addEventListener('input', recalculate);
+  pInput.addEventListener('input', recalculate);
+  recalculate();
 
-  dlBtn.addEventListener('click', () => {
+  dlBtn.addEventListener('click', function() {
     const payload = {
-      date: '2026-12-19',
-      monthlyRuns: runsEl.value,
-      apiCostPer1k: costEl.value,
-      migrationRatio: ratioEl.value,
-      timestamp: new Date().toISOString()
+      architecture: 'client-wasm-sqlite-vectors',
+      estimatedQueries: qInput.value,
+      docIndexSize: dInput.value,
+      quantizationSpec: 'int8-cosine-similarity',
+      generatedDate: '2026-12-21'
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'edge-migration-projection.json';
+    a.download = 'wasm-vector-spec.json';
     a.click();
     URL.revokeObjectURL(url);
   });
 
-  proBtn.addEventListener('click', () => {
-    const checkoutUrl = monetization && monetization.proProduct && monetization.proProduct.checkoutUrl;
-    if (checkoutUrl) {
-      window.open(checkoutUrl, '_blank');
+  proBtn.addEventListener('click', function() {
+    if (monetization && monetization.proProduct && monetization.proProduct.checkoutUrl) {
+      window.location.href = monetization.proProduct.checkoutUrl;
     } else {
-      alert('Edge WebGPU Starter Kit ($49) available soon. Instant OPFS license generator included.');
+      alert('Access to pre-compiled Wasm Vector Starter repo is unlocking shortly.');
     }
   });
 };

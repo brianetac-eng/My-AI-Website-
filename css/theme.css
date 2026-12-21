@@ -1,14 +1,14 @@
-/* Updated 2026-12-19 — Cold Matrix Terminal */
+/* Updated 2026-12-21 — Obsidian Emerald */
 :root {
-  --bg: #090d12;
-  --surface: #111822;
-  --surface-alt: #172331;
-  --text: #eaf2f8;
-  --text-muted: #829ab1;
-  --accent: #00ff9d;
-  --accent-text: #042314;
-  --border: #243647;
-  --radius: 8px;
+  --bg: #090d0b;
+  --surface: #121915;
+  --surface-alt: #18231d;
+  --text: #eaf5ef;
+  --text-muted: #8ba897;
+  --accent: #00f59b;
+  --accent-text: #051f13;
+  --border: #21362a;
+  --radius: 10px;
   --font-display: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
