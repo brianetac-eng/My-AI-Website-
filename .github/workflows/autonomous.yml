@@ -434,7 +434,7 @@ jobs:
           import vm from "node:vm";
 
           const API_KEY = process.env.GEMINI_API_KEY;
-          const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+          const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
           if (!API_KEY) { console.error("Missing GEMINI_API_KEY"); process.exit(1); }
 
           const isHex = (v) => typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v);
@@ -550,7 +550,6 @@ jobs:
           node-version: "22"
 
       - name: Run Autonomous AI Agent
-        continue-on-error: true
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
@@ -575,7 +574,7 @@ jobs:
 
   deploy:
     needs: evolve
-    if: ${{ always() && (needs.evolve.result == 'success' || needs.evolve.result == 'skipped') }}
+    if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

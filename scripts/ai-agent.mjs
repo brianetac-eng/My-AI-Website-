@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import vm from "node:vm";
 
 const API_KEY = process.env.GEMINI_API_KEY;
-const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 if (!API_KEY) { console.error("Missing GEMINI_API_KEY"); process.exit(1); }
 
 const isHex = (v) => typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v);
