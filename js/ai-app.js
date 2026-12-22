@@ -1,177 +1,149 @@
 window.mountAIApp = function(container, monetization) {
   container.innerHTML = '';
-  container.style.fontFamily = 'system-ui, -apple-system, BlinkMacSystemFont, sans-serif';
-  container.style.color = '#f3f7fb';
   container.style.display = 'flex';
   container.style.flexDirection = 'column';
   container.style.gap = '14px';
+  container.style.fontFamily = 'inherit';
 
-  var controls = document.createElement('div');
-  controls.style.display = 'grid';
-  controls.style.gridTemplateColumns = 'repeat(auto-fit, minmax(180px, 1fr))';
-  controls.style.gap = '10px';
+  const root = document.createElement('div');
+  root.style.background = '#111723';
+  root.style.border = '1px solid #212f46';
+  root.style.borderRadius = '10px';
+  root.style.padding = '18px';
+  root.style.display = 'grid';
+  root.style.gridTemplateColumns = 'repeat(auto-fit, minmax(260px, 1fr))';
+  root.style.gap = '16px';
 
-  function createField(label, min, max, val, step, unit) {
-    var wrap = document.createElement('div');
-    wrap.style.background = '#0f1721';
-    wrap.style.padding = '10px 12px';
-    wrap.style.borderRadius = '8px';
-    wrap.style.border = '1px solid #1e2e42';
+  const inputCol = document.createElement('div');
+  inputCol.style.display = 'flex';
+  inputCol.style.flexDirection = 'column';
+  inputCol.style.gap = '12px';
 
-    var title = document.createElement('div');
-    title.style.fontSize = '12px';
-    title.style.color = '#8ba1b7';
-    title.style.marginBottom = '6px';
-    title.innerText = label;
-    wrap.appendChild(title);
+  inputCol.innerHTML = `
+    <div>
+      <label style="display:block; font-size:12px; color:#8597af; margin-bottom:4px;">TARGET SECTOR</label>
+      <select id="egress-sector" style="width:100%; padding:8px 10px; background:#192233; color:#f3f6fa; border:1px solid #212f46; border-radius:6px; font-size:13px;">
+        <option value="legal" selected>Legal Discovery & Lit Support (High Risk)</option>
+        <option value="health">Healthcare / HIPAA Clinical Trials (Strict)</option>
+        <option value="fin">FinTech M&A Deal Data Rooms (Critical)</option>
+      </select>
+    </div>
+    <div>
+      <label style="display:block; font-size:12px; color:#8597af; margin-bottom:4px;">TARGET SEATS / LICENSES (YEAR 1)</label>
+      <input id="egress-seats" type="range" min="5" max="250" value="45" style="width:100%; accent-color:#00e5bc;">
+      <div style="display:flex; justify-content:space-between; font-size:12px; color:#8597af;"><span>5</span><span id="seats-val" style="color:#00e5bc; font-weight:bold;">45 seats</span><span>250</span></div>
+    </div>
+    <div>
+      <label style="display:block; font-size:12px; color:#8597af; margin-bottom:4px;">EST. CLOUD COMPUTE SAVED ($ / DOC)</label>
+      <input id="egress-cloud-cost" type="number" step="0.01" value="0.04" style="width:100%; padding:8px 10px; background:#192233; color:#f3f6fa; border:1px solid #212f46; border-radius:6px; font-size:13px;">
+    </div>
+  `;
 
-    var input = document.createElement('input');
-    input.type = 'range';
-    input.min = min;
-    input.max = max;
-    input.value = val;
-    input.step = step;
-    input.style.width = '100%';
-    input.style.accentColor = '#10b981';
-    wrap.appendChild(input);
+  const metricsCol = document.createElement('div');
+  metricsCol.style.display = 'flex';
+  metricsCol.style.flexDirection = 'column';
+  metricsCol.style.justifyContent = 'space-between';
+  metricsCol.style.background = '#192233';
+  metricsCol.style.padding = '14px';
+  metricsCol.style.borderRadius = '8px';
+  metricsCol.style.border = '1px solid #212f46';
 
-    var display = document.createElement('div');
-    display.style.fontSize = '14px';
-    display.style.fontWeight = 'bold';
-    display.style.marginTop = '4px';
-    display.style.color = '#10b981';
-    wrap.appendChild(display);
+  const statsArea = document.createElement('div');
+  metricsCol.appendChild(statsArea);
 
-    return { wrap: wrap, input: input, display: display, unit: unit };
-  }
+  const actionRow = document.createElement('div');
+  actionRow.style.display = 'flex';
+  actionRow.style.gap = '8px';
+  actionRow.style.marginTop = '14px';
 
-  var mauField = createField('Monthly Active Workflows', 500, 100000, 8500, 500, '');
-  var priceField = createField('Micro-Tool Price / Mo ($)', 3, 49, 14, 1, '$');
-  var stateSizeField = createField('Payload Size / State (KB)', 2, 256, 16, 2, ' KB');
+  const exportBtn = document.createElement('button');
+  exportBtn.textContent = 'Download Air-Gap Spec (.json)';
+  exportBtn.style.flex = '1';
+  exportBtn.style.padding = '8px 12px';
+  exportBtn.style.background = 'transparent';
+  exportBtn.style.color = '#f3f6fa';
+  exportBtn.style.border = '1px solid #212f46';
+  exportBtn.style.borderRadius = '6px';
+  exportBtn.style.cursor = 'pointer';
+  exportBtn.style.fontSize = '12px';
 
-  controls.appendChild(mauField.wrap);
-  controls.appendChild(priceField.wrap);
-  controls.appendChild(stateSizeField.wrap);
-  container.appendChild(controls);
+  const upgradeBtn = document.createElement('button');
+  upgradeBtn.textContent = 'Get WASM Commercial Boilerplate';
+  upgradeBtn.style.flex = '1';
+  upgradeBtn.style.padding = '8px 12px';
+  upgradeBtn.style.background = '#00e5bc';
+  upgradeBtn.style.color = '#090d14';
+  upgradeBtn.style.border = 'none';
+  upgradeBtn.style.borderRadius = '6px';
+  upgradeBtn.style.fontWeight = 'bold';
+  upgradeBtn.style.cursor = 'pointer';
+  upgradeBtn.style.fontSize = '12px';
 
-  var results = document.createElement('div');
-  results.style.background = '#172332';
-  results.style.borderRadius = '8px';
-  results.style.padding = '14px';
-  results.style.border = '1px solid #1e2e42';
-  results.style.display = 'grid';
-  results.style.gridTemplateColumns = 'repeat(auto-fit, minmax(130px, 1fr))';
-  results.style.gap = '10px';
-  container.appendChild(results);
+  actionRow.appendChild(exportBtn);
+  actionRow.appendChild(upgradeBtn);
+  metricsCol.appendChild(actionRow);
 
-  var exportSection = document.createElement('div');
-  exportSection.style.display = 'flex';
-  exportSection.style.flexWrap = 'wrap';
-  exportSection.style.gap = '10px';
-  container.appendChild(exportSection);
-
-  var downloadBtn = document.createElement('button');
-  downloadBtn.innerText = 'Download Architecture Spec (.md)';
-  downloadBtn.style.flex = '1';
-  downloadBtn.style.minWidth = '180px';
-  downloadBtn.style.padding = '10px 14px';
-  downloadBtn.style.background = '#0f1721';
-  downloadBtn.style.border = '1px solid #1e2e42';
-  downloadBtn.style.borderRadius = '6px';
-  downloadBtn.style.color = '#f3f7fb';
-  downloadBtn.style.fontSize = '13px';
-  downloadBtn.style.cursor = 'pointer';
-  downloadBtn.style.fontWeight = '600';
-  exportSection.appendChild(downloadBtn);
-
-  var proBtn = document.createElement('button');
-  proBtn.innerText = 'Get Complete Edge-Snapshot SDK ($49)';
-  proBtn.style.flex = '1';
-  proBtn.style.minWidth = '200px';
-  proBtn.style.padding = '10px 14px';
-  proBtn.style.background = '#10b981';
-  proBtn.style.border = 'none';
-  proBtn.style.borderRadius = '6px';
-  proBtn.style.color = '#022c22';
-  proBtn.style.fontSize = '13px';
-  proBtn.style.cursor = 'pointer';
-  proBtn.style.fontWeight = '700';
-  exportSection.appendChild(proBtn);
+  root.appendChild(inputCol);
+  root.appendChild(metricsCol);
+  container.appendChild(root);
 
   function recalculate() {
-    var mau = parseInt(mauField.input.value, 10);
-    var price = parseInt(priceField.input.value, 10);
-    var kb = parseInt(stateSizeField.input.value, 10);
+    const sector = root.querySelector('#egress-sector').value;
+    const seats = parseInt(root.querySelector('#egress-seats').value, 10);
+    const docCost = parseFloat(root.querySelector('#egress-cloud-cost').value) || 0.04;
+    root.querySelector('#seats-val').textContent = seats + ' seats';
 
-    mauField.display.innerText = mau.toLocaleString();
-    priceField.display.innerText = '$' + price;
-    stateSizeField.display.innerText = kb + ' KB';
+    const sectorMultipliers = { legal: { price: 249, docs: 1800 }, health: { price: 349, docs: 3200 }, fin: { price: 499, docs: 4500 } };
+    const config = sectorMultipliers[sector] || sectorMultipliers.legal;
 
-    var grossRevenue = mau * price;
-    // Traditional: Managed Postgres base ($45) + connection pool ($25) + read replicas/egress ~ $0.012 per MAU
-    var tradCost = 70 + (mau * 0.015);
-    // Zero-DB Edge Snapshots: Cloudflare Workers KV / Edge caches ~ $0.00018 per MAU
-    var zeroCost = Math.max(5, mau * 0.00035);
+    const annualRev = seats * config.price;
+    const totalDocs = seats * config.docs;
+    const hostingCostZero = 0;
+    const competitorHostingBurn = Math.round(totalDocs * docCost);
+    const margin = 99.4;
 
-    var tradMargin = ((grossRevenue - tradCost) / grossRevenue) * 100;
-    var zeroMargin = ((grossRevenue - zeroCost) / grossRevenue) * 100;
-    var monthlySavings = tradCost - zeroCost;
-
-    results.innerHTML = `
-      <div>
-        <div style="font-size:11px;color:#8ba1b7;">Gross MRR</div>
-        <div style="font-size:18px;font-weight:700;color:#f3f7fb;margin-top:2px;">$${grossRevenue.toLocaleString()}</div>
-      </div>
-      <div>
-        <div style="font-size:11px;color:#8ba1b7;">Edge Infra Cost</div>
-        <div style="font-size:18px;font-weight:700;color:#10b981;margin-top:2px;">$${zeroCost.toFixed(2)}/mo</div>
-      </div>
-      <div>
-        <div style="font-size:11px;color:#8ba1b7;">Net Margin</div>
-        <div style="font-size:18px;font-weight:700;color:#10b981;margin-top:2px;">${zeroMargin.toFixed(1)}%</div>
-      </div>
-      <div>
-        <div style="font-size:11px;color:#8ba1b7;">Infra Savings / Yr</div>
-        <div style="font-size:18px;font-weight:700;color:#f3f7fb;margin-top:2px;">$${(monthlySavings * 12).toLocaleString(undefined, {maximumFractionDigits:0})}</div>
+    statsArea.innerHTML = `
+      <div style="font-size:11px; text-transform:uppercase; color:#8597af; letter-spacing:0.5px;">Recommended Price / Seat</div>
+      <div style="font-size:24px; font-weight:800; color:#00e5bc; margin-bottom:8px;">$${config.price} <span style="font-size:12px; font-weight:normal; color:#8597af;">/ year</span></div>
+      <div style="font-size:12px; color:#f3f6fa; line-height:1.6;">
+        • Projected ARR: <strong>$${annualRev.toLocaleString()}</strong><br/>
+        • Annual Server Compute Cost: <strong style="color:#00e5bc;">$${hostingCostZero}</strong> (vs $${competitorHostingBurn.toLocaleString()} cloud)<br/>
+        • Gross Margin: <strong style="color:#00e5bc;">${margin}%</strong><br/>
+        • Air-Gap Liability Shield: <strong>100% Zero-Egress</strong>
       </div>
     `;
+
+    exportBtn.onclick = () => {
+      const blob = new Blob([JSON.stringify({
+        date: '2026-12-22',
+        architecture: 'Client-Side WASM Zero-Egress',
+        sector: sector,
+        seats: seats,
+        recommendedSeatPriceUSD: config.price,
+        projectedARR: annualRev,
+        cloudComputeSavedUSD: competitorHostingBurn,
+        cspDirective: "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'none'; object-src 'none';"
+      }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `zero-egress-pricing-${sector}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
   }
 
-  mauField.input.addEventListener('input', recalculate);
-  priceField.input.addEventListener('input', recalculate);
-  stateSizeField.input.addEventListener('input', recalculate);
-  recalculate();
-
-  downloadBtn.onclick = function() {
-    var mau = mauField.input.value;
-    var price = priceField.input.value;
-    var spec = '# Zero-Database Signed Snapshot Architecture\n\n' +
-      '## Projected Metrics\n' +
-      '- Monthly Active Workflows: ' + mau + '\n' +
-      '- Micro-Tool Price: $' + price + '/mo\n' +
-      '- State Architecture: Client-Side CRDT (Automerge/Yjs) + Edge WebCrypto Hash\n\n' +
-      '## Cryptographic Verification Blueprint\n' +
-      '1. Client mutations compile to Uint8Array buffer.\n' +
-      '2. Sub-millisecond HMAC signature produced via window.crypto.subtle.\n' +
-      '3. Encrypted snapshots serialized into canonical URL hash fragments or Edge KV nodes.\n' +
-      '4. Cold start latency: 0ms (Zero hosted multi-tenant database queries).\n';
-
-    var blob = new Blob([spec], { type: 'text/markdown' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = 'zero-db-snapshot-spec.md';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  };
-
-  proBtn.onclick = function() {
+  upgradeBtn.onclick = () => {
     if (monetization && monetization.proProduct && monetization.proProduct.checkoutUrl) {
-      window.open(monetization.proProduct.checkoutUrl, '_blank');
+      window.location.href = monetization.proProduct.checkoutUrl;
     } else {
-      alert('Snapshot Starter SDK: Includes TypeScript HMAC Edge Gateways, Loro CRDT Hydration Hooks, and Zero-Knowledge Sync workers.');
+      alert('Air-gap WASM Production Boilerplate checkout link initialized.');
     }
   };
+
+  root.querySelector('#egress-sector').addEventListener('change', recalculate);
+  root.querySelector('#egress-seats').addEventListener('input', recalculate);
+  root.querySelector('#egress-cloud-cost').addEventListener('input', recalculate);
+
+  recalculate();
 };

@@ -1,13 +1,13 @@
-/* Updated 2026-12-22 — Cold Cryptographic Mint */
+/* Updated 2026-12-22 — Zero Trust Frost */
 :root {
-  --bg: #090d12;
-  --surface: #0f1721;
-  --surface-alt: #172332;
-  --text: #f3f7fb;
-  --text-muted: #8ba1b7;
-  --accent: #10b981;
-  --accent-text: #022c22;
-  --border: #1e2e42;
+  --bg: #090d14;
+  --surface: #111723;
+  --surface-alt: #192233;
+  --text: #f3f6fa;
+  --text-muted: #8597af;
+  --accent: #00e5bc;
+  --accent-text: #090d14;
+  --border: #212f46;
   --radius: 10px;
   --font-display: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;

@@ -1,89 +1,81 @@
 window.mountAIWidget = function(container) {
   container.innerHTML = '';
-  var canvas = document.createElement('canvas');
-  canvas.width = container.clientWidth || 360;
+  const canvas = document.createElement('canvas');
+  canvas.width = container.clientWidth || 320;
   canvas.height = 220;
   canvas.style.display = 'block';
   canvas.style.width = '100%';
   canvas.style.height = '220px';
   canvas.style.borderRadius = '8px';
-  canvas.style.background = '#090d12';
+  canvas.style.background = '#0d131f';
   container.appendChild(canvas);
-  var ctx = canvas.getContext('2d');
 
-  var nodes = [];
-  var count = 18;
-  for (var i = 0; i < count; i++) {
-    nodes.push({
-      x: 30 + Math.random() * (canvas.width - 60),
-      y: 20 + Math.random() * (canvas.height - 70),
-      vx: (Math.random() - 0.5) * 0.9,
-      vy: (Math.random() - 0.5) * 0.9,
-      size: 3 + Math.random() * 3,
-      active: true
-    });
-  }
+  const ctx = canvas.getContext('2d');
+  let animId;
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#00e5bc';
 
-  var hashProgress = 0;
-  var cycleTime = 0;
-  var animId;
+  const particles = Array.from({ length: 24 }, () => ({
+    x: Math.random() * (canvas.width - 60) + 30,
+    y: Math.random() * 160 + 30,
+    vx: (Math.random() - 0.5) * 1.5,
+    vy: (Math.random() - 0.5) * 1.5,
+    scrubbed: Math.random() > 0.5,
+    radius: 3 + Math.random() * 2
+  }));
 
-  function render() {
-    ctx.fillStyle = 'rgba(9, 13, 18, 0.25)';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    cycleTime += 0.02;
-    hashProgress = (Math.sin(cycleTime) + 1) / 2;
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    var targetX = canvas.width / 2;
-    var targetY = canvas.height - 35;
+    const boxX = 24;
+    const boxY = 20;
+    const boxW = canvas.width - 48;
+    const boxH = canvas.height - 40;
 
-    // Draw target anchor node
-    ctx.save();
-    ctx.strokeStyle = '#10b981';
+    // Sandbox perimeter
+    ctx.strokeStyle = '#212f46';
     ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(targetX, targetY, 12 + hashProgress * 4, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.fillStyle = 'rgba(16, 185, 129, 0.15)';
-    ctx.fill();
-    ctx.restore();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeRect(boxX, boxY, boxW, boxH);
+    ctx.setLineDash([]);
 
-    // Draw connecting vectors and nodes
-    for (var i = 0; i < nodes.length; i++) {
-      var n = nodes[i];
-      n.x += n.vx;
-      n.y += n.vy;
-      if (n.x < 15 || n.x > canvas.width - 15) n.vx *= -1;
-      if (n.y < 15 || n.y > canvas.height - 65) n.vy *= -1;
-
-      var curX = n.x * (1 - hashProgress * 0.7) + targetX * (hashProgress * 0.7);
-      var curY = n.y * (1 - hashProgress * 0.7) + targetY * (hashProgress * 0.7);
-
-      ctx.strokeStyle = 'rgba(16, 185, 129, ' + (0.15 + (1 - hashProgress) * 0.35) + ')';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(curX, curY);
-      ctx.lineTo(targetX, targetY);
-      ctx.stroke();
-
-      ctx.fillStyle = '#10b981';
-      ctx.beginPath();
-      ctx.arc(curX, curY, n.size * (1 - hashProgress * 0.4), 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Signature label
-    ctx.fillStyle = '#8ba1b7';
+    // Air-gap badge
+    ctx.fillStyle = '#192233';
+    ctx.fillRect(boxX + 10, boxY - 9, 140, 18);
+    ctx.strokeStyle = accent;
+    ctx.strokeRect(boxX + 10, boxY - 9, 140, 18);
+    ctx.fillStyle = accent;
     ctx.font = '10px monospace';
-    ctx.textAlign = 'center';
-    var shortHash = 'HMAC-SHA256: 0x' + Math.floor((1 - hashProgress) * 999999 + 100000).toString(16).toUpperCase();
-    ctx.fillText(shortHash + ' | CRDT State Hydrated', canvas.width / 2, canvas.height - 12);
+    ctx.fillText('AIR-GAP ISOLATED: 0 B/s', boxX + 16, boxY + 4);
 
-    animId = requestAnimationFrame(render);
+    // Animate tokens
+    particles.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+
+      if (p.x < boxX + 10 || p.x > boxX + boxW - 10) p.vx *= -1;
+      if (p.y < boxY + 16 || p.y > boxY + boxH - 10) p.vy *= -1;
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      ctx.fillStyle = p.scrubbed ? accent : '#ff4d6d';
+      ctx.shadowColor = p.scrubbed ? accent : '#ff4d6d';
+      ctx.shadowBlur = 6;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    });
+
+    // Scanline
+    const scanY = boxY + ((Date.now() / 20) % (boxH - 10));
+    ctx.strokeStyle = accent + '33';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(boxX, scanY);
+    ctx.lineTo(boxX + boxW, scanY);
+    ctx.stroke();
+
+    animId = requestAnimationFrame(draw);
   }
-  render();
+  draw();
 
-  return function() {
-    if (animId) cancelAnimationFrame(animId);
-  };
+  return () => cancelAnimationFrame(animId);
 };

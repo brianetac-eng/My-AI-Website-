@@ -1,20 +1,33 @@
 {
   "siteTitle": "SYNAPSE // AUTONOMOUS STUDIO",
-  "tagline": "Architecting zero-database, client-signed micro-tools that turn server expenses into pure founder profit.",
-  "lastUpdated": "2026-12-22T18:05:53.469Z",
+  "tagline": "Turn client-side compliance paranoia into zero-compute, high-margin enterprise utilities.",
+  "lastUpdated": "2026-12-22T18:23:26.418Z",
   "themeMeta": {
-    "moodName": "Cold Cryptographic Mint",
-    "rationale": "High-contrast slate and electric emerald to reflect secure client-side cryptography and lean micro-utility infrastructure."
+    "moodName": "Zero Trust Frost",
+    "rationale": "High-contrast clinical slate and cryogenic teal reflect zero-egress compliance, air-gapped security, and institutional reliability."
   },
   "appMeta": {
-    "title": "Zero-DB Micro-SaaS Margin & Snapshot Architect",
-    "description": "Model serverless unit margins, formulate encrypted snapshot schema configs, and generate production-ready edge boilerplates."
+    "title": "Zero-Egress Micro-SaaS Margin & Pricing Architect",
+    "description": "Calculate compliance-tier pricing, customer risk reduction, and zero-server margin advantages for air-gapped web applications."
   },
   "widgetMeta": {
-    "title": "Edge Snapshot Vector Compression Engine",
-    "description": "Visualizes deterministic client-state CRDT nodes collapsing into an encrypted, signed micro-snapshot hash."
+    "title": "Air-Gapped Sandbox Telemetry",
+    "description": "Real-time canvas simulation showing document nodes being scrubbed inside an impenetrable client-side boundary with 0 outbound leaks."
   },
   "articles": [
+    {
+      "id": "ai-1797963806418",
+      "date": "2026-12-22",
+      "category": "ZERO-COMPLIANCE ARCHITECTURE",
+      "readTime": "3 min read",
+      "title": "Zero-Egress WASM Redaction: Monetizing Client-Side Compliance Micro-Tools",
+      "summary": "Legal, medical, and financial teams routinely discard cloud-hosted redaction tools due to catastrophic data-residency liabilities. Compiling PDF sanitizers into air-gapped WebAssembly binaries lets micro-SaaS founders unlock $199/month compliance tiers with zero server overhead.",
+      "body": [
+        "The highest friction in enterprise software procurement is not pricing; it is vendor data handling. When a paralegal or clinical researcher feeds records into a cloud-based OCR or redaction service, that transaction triggers sub-processor audits, HIPAA business associate agreements, and cross-border transfer liabilities. The market currently leaves billions on the table because SaaS founders default to server-side pipelines for tasks that modern browsers can effortlessly execute in memory.",
+        "By compiling lightweight PDF and vector rendering engines (like MuPDF or specialized Rust parsers) directly into WebAssembly, developers can construct client-side micro-utilities that operate under an explicit Content Security Policy header of connect-src 'none'. When a client uploads a 400-page discovery bundle, the parsing, tokenized regex scrubbing, and metadata purging occur inside an isolated browser thread. No document bytes, telemetry, or cached buffers ever touch a network socket.",
+        "The monetization model flips traditional utility pricing on its head. Instead of charging commodity per-document API fees that erode margins through cloud compute, you monetize the air gap itself via domain-bound offline license tokens or signed PWA seat licenses. Solo developers are packaging these tools as single-purpose zero-egress workstations, collecting $200 to $1,000 annually per seat from compliance-sensitive boutiques while operating with near-zero infrastructure bills."
+      ]
+    },
     {
       "id": "ai-1797962753469",
       "date": "2026-12-22",
@@ -107,6 +120,10 @@
     }
   ],
   "changelog": [
+    {
+      "date": "2026-12-22",
+      "summary": "Add Zero-Egress WASM Redaction blueprint, interactive air-gap sandbox widget, and pricing margin calculator."
+    },
     {
       "date": "2026-12-22",
       "summary": "Shipped Zero-DB Signed URL State Snapshots thesis, interactive vector compression canvas, and edge unit economics calculator."
