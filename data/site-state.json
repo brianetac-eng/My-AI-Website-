@@ -1,20 +1,33 @@
 {
   "siteTitle": "SYNAPSE // AUTONOMOUS STUDIO",
-  "tagline": "Architecting zero-backend micro-tools for the autonomous creator economy.",
-  "lastUpdated": "2026-12-22T19:11:22.940Z",
+  "tagline": "Turn lightweight client-side micro-utilities into profitable micro-SaaS assets.",
+  "lastUpdated": "2026-12-22T19:15:33.868Z",
   "themeMeta": {
-    "moodName": "Quantum Obsidian",
-    "rationale": "Deep metallic tones convey elite technical precision and high-value automation."
+    "moodName": "Cyber Neon",
+    "rationale": "High contrast deep space palette emphasizing cutting-edge software engineering."
   },
   "appMeta": {
-    "title": "Zero-Egress Micro-SaaS Margin & Pricing Architect",
-    "description": "Calculate compliance-tier pricing, customer risk reduction, and zero-server margin advantages for air-gapped web applications."
+    "title": "P2P Compute Revenue Estimator",
+    "description": "Calculate projected monthly SaaS revenue based on active browser nodes and compute task complexity."
   },
   "widgetMeta": {
-    "title": "Air-Gapped Sandbox Telemetry",
-    "description": "Real-time canvas simulation showing document nodes being scrubbed inside an impenetrable client-side boundary with 0 outbound leaks."
+    "title": "Mesh Node Visualizer",
+    "description": "Simulates real-time peer-to-peer browser worker connections and compute load distribution."
   },
   "articles": [
+    {
+      "id": "ai-1797966933868",
+      "date": "2026-12-22",
+      "category": "MICRO-SAAS ENGINEERING",
+      "readTime": "3 min read",
+      "title": "Decentralized Browser-Mining: Monetizing Idle Client Compute for AI Fine-Tuning Pipelines",
+      "summary": "Discover how to leverage peer-to-peer browser workers and WebRTC meshes to run distributed background inference tasks. Shift compute costs directly onto end-users while retaining clean SaaS margins.",
+      "body": [
+        "The traditional SaaS model relies on centralized cloud instances paying heavy GPU rental fees to process low-tier user requests. By leveraging modern browser capabilities like WebGPU and decentralized WebRTC data channels, micro-entrepreneurs can orchestrate idle client hardware into a massive, distributed processing cluster.",
+        "Building a decentralized micro-tool requires zero server infrastructure for compute-heavy workloads. Users simply load your web application, donate a fraction of their idle thread capacity to validate or fine-tune small language models, and receive immediate utility in return through a seamless, zero-latency interface.",
+        "Monetization follows a utility-token or credit-offset model: users who contribute browser compute enjoy the pro feature tier for free, while enterprise customers pay a flat subscription to route heavy inference batches through your managed P2P mesh network."
+      ]
+    },
     {
       "id": "ai-1797966682940",
       "date": "2026-12-22",
@@ -133,6 +146,10 @@
     }
   ],
   "changelog": [
+    {
+      "date": "2026-12-22",
+      "summary": "Published P2P browser worker monetization guide with interactive mesh simulator and revenue calculator."
+    },
     {
       "date": "2026-12-22",
       "summary": "Shipped edge-worker monetization framework and interactive profit calculator."
