@@ -1,13 +1,13 @@
-/* Updated 2026-12-21 — Obsidian Emerald */
+/* Updated 2026-12-22 — Cold Cryptographic Mint */
 :root {
-  --bg: #090d0b;
-  --surface: #121915;
-  --surface-alt: #18231d;
-  --text: #eaf5ef;
-  --text-muted: #8ba897;
-  --accent: #00f59b;
-  --accent-text: #051f13;
-  --border: #21362a;
+  --bg: #090d12;
+  --surface: #0f1721;
+  --surface-alt: #172332;
+  --text: #f3f7fb;
+  --text-muted: #8ba1b7;
+  --accent: #10b981;
+  --accent-text: #022c22;
+  --border: #1e2e42;
   --radius: 10px;
   --font-display: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;

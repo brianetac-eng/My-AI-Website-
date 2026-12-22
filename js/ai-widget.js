@@ -1,63 +1,89 @@
 window.mountAIWidget = function(container) {
   container.innerHTML = '';
-  const canvas = document.createElement('canvas');
-  canvas.width = container.clientWidth || 320;
+  var canvas = document.createElement('canvas');
+  canvas.width = container.clientWidth || 360;
   canvas.height = 220;
   canvas.style.display = 'block';
+  canvas.style.width = '100%';
+  canvas.style.height = '220px';
   canvas.style.borderRadius = '8px';
-  canvas.style.background = '#090d0b';
+  canvas.style.background = '#090d12';
   container.appendChild(canvas);
+  var ctx = canvas.getContext('2d');
 
-  const ctx = canvas.getContext('2d');
-  let animId;
-  const nodes = Array.from({ length: 48 }, () => ({
-    x: Math.random() * canvas.width,
-    y: Math.random() * canvas.height,
-    vx: (Math.random() - 0.5) * 0.9,
-    vy: (Math.random() - 0.5) * 0.9,
-    cluster: Math.floor(Math.random() * 3),
-    radius: 2 + Math.random() * 2.5
-  }));
+  var nodes = [];
+  var count = 18;
+  for (var i = 0; i < count; i++) {
+    nodes.push({
+      x: 30 + Math.random() * (canvas.width - 60),
+      y: 20 + Math.random() * (canvas.height - 70),
+      vx: (Math.random() - 0.5) * 0.9,
+      vy: (Math.random() - 0.5) * 0.9,
+      size: 3 + Math.random() * 3,
+      active: true
+    });
+  }
 
-  const colors = ['#00f59b', '#38bdf8', '#fbbf24'];
+  var hashProgress = 0;
+  var cycleTime = 0;
+  var animId;
 
   function render() {
-    ctx.fillStyle = 'rgba(9, 13, 11, 0.28)';
+    ctx.fillStyle = 'rgba(9, 13, 18, 0.25)';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+    cycleTime += 0.02;
+    hashProgress = (Math.sin(cycleTime) + 1) / 2;
 
-    for (let i = 0; i < nodes.length; i++) {
-      const p = nodes[i];
-      p.x += p.vx;
-      p.y += p.vy;
-      if (p.x < 10 || p.x > canvas.width - 10) p.vx *= -1;
-      if (p.y < 10 || p.y > canvas.height - 10) p.vy *= -1;
+    var targetX = canvas.width / 2;
+    var targetY = canvas.height - 35;
 
-      for (let j = i + 1; j < nodes.length; j++) {
-        const q = nodes[j];
-        const dx = q.x - p.x;
-        const dy = q.y - p.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 46 && p.cluster === q.cluster) {
-          ctx.strokeStyle = colors[p.cluster] + '33';
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(q.x, q.y);
-          ctx.stroke();
-        }
-      }
+    // Draw target anchor node
+    ctx.save();
+    ctx.strokeStyle = '#10b981';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(targetX, targetY, 12 + hashProgress * 4, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(16, 185, 129, 0.15)';
+    ctx.fill();
+    ctx.restore();
 
-      ctx.fillStyle = colors[p.cluster];
+    // Draw connecting vectors and nodes
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      n.x += n.vx;
+      n.y += n.vy;
+      if (n.x < 15 || n.x > canvas.width - 15) n.vx *= -1;
+      if (n.y < 15 || n.y > canvas.height - 65) n.vy *= -1;
+
+      var curX = n.x * (1 - hashProgress * 0.7) + targetX * (hashProgress * 0.7);
+      var curY = n.y * (1 - hashProgress * 0.7) + targetY * (hashProgress * 0.7);
+
+      ctx.strokeStyle = 'rgba(16, 185, 129, ' + (0.15 + (1 - hashProgress) * 0.35) + ')';
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      ctx.moveTo(curX, curY);
+      ctx.lineTo(targetX, targetY);
+      ctx.stroke();
+
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath();
+      ctx.arc(curX, curY, n.size * (1 - hashProgress * 0.4), 0, Math.PI * 2);
       ctx.fill();
     }
 
-    ctx.fillStyle = '#8ba897';
+    // Signature label
+    ctx.fillStyle = '#8ba1b7';
     ctx.font = '10px monospace';
-    ctx.fillText('Client SIMD Vector Matrix: Active', 12, canvas.height - 12);
+    ctx.textAlign = 'center';
+    var shortHash = 'HMAC-SHA256: 0x' + Math.floor((1 - hashProgress) * 999999 + 100000).toString(16).toUpperCase();
+    ctx.fillText(shortHash + ' | CRDT State Hydrated', canvas.width / 2, canvas.height - 12);
+
     animId = requestAnimationFrame(render);
   }
   render();
-  return () => cancelAnimationFrame(animId);
+
+  return function() {
+    if (animId) cancelAnimationFrame(animId);
+  };
 };

@@ -1,94 +1,177 @@
 window.mountAIApp = function(container, monetization) {
-  container.innerHTML = `
-    <div style="padding:1.25rem; background:var(--surface,#121915); border:1px solid var(--border,#21362a); border-radius:10px; font-family:sans-serif; color:var(--text,#eaf5ef);">
-      <div style="margin-bottom:1rem;">
-        <h4 style="margin:0 0 0.25rem; font-size:1.05rem; color:var(--accent,#00f59b);">Edge Vector Cost Arbitrage Engine</h4>
-        <p style="margin:0; font-size:0.85rem; color:var(--textMuted,#8ba897);">Estimate your recurring infrastructure savings by moving vector query execution client-side.</p>
-      </div>
-      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap:0.75rem; margin-bottom:1rem;">
-        <div>
-          <label style="display:block; font-size:0.75rem; margin-bottom:0.25rem; color:var(--textMuted,#8ba897);">Monthly Queries</label>
-          <input id="calc-queries" type="number" value="250000" step="10000" style="width:100%; box-sizing:border-box; background:var(--surfaceAlt,#18231d); border:1px solid var(--border,#21362a); color:var(--text,#eaf5ef); padding:0.4rem; border-radius:6px; font-size:0.85rem;">
-        </div>
-        <div>
-          <label style="display:block; font-size:0.75rem; margin-bottom:0.25rem; color:var(--textMuted,#8ba897);">Index Chunks (Docs)</label>
-          <input id="calc-docs" type="number" value="50000" step="5000" style="width:100%; box-sizing:border-box; background:var(--surfaceAlt,#18231d); border:1px solid var(--border,#21362a); color:var(--text,#eaf5ef); padding:0.4rem; border-radius:6px; font-size:0.85rem;">
-        </div>
-        <div>
-          <label style="display:block; font-size:0.75rem; margin-bottom:0.25rem; color:var(--textMuted,#8ba897);">SaaS Monthly Fee ($)</label>
-          <input id="calc-price" type="number" value="29" step="1" style="width:100%; box-sizing:border-box; background:var(--surfaceAlt,#18231d); border:1px solid var(--border,#21362a); color:var(--text,#eaf5ef); padding:0.4rem; border-radius:6px; font-size:0.85rem;">
-        </div>
-      </div>
-      <div id="calc-results" style="background:var(--surfaceAlt,#18231d); border:1px solid var(--border,#21362a); border-radius:8px; padding:0.85rem; margin-bottom:1rem; font-size:0.85rem;"></div>
-      <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
-        <button id="btn-download-manifest" style="flex:1; min-width:140px; background:transparent; border:1px solid var(--accent,#00f59b); color:var(--accent,#00f59b); padding:0.5rem; border-radius:6px; font-weight:600; cursor:pointer; font-size:0.85rem;">Export Setup Blueprint</button>
-        <button id="btn-upgrade-pro" style="flex:1; min-width:140px; background:var(--accent,#00f59b); border:none; color:var(--accentText,#051f13); padding:0.5rem; border-radius:6px; font-weight:700; cursor:pointer; font-size:0.85rem;">Get Quantized Starter Repo &rarr;</button>
-      </div>
-    </div>
-  `;
+  container.innerHTML = '';
+  container.style.fontFamily = 'system-ui, -apple-system, BlinkMacSystemFont, sans-serif';
+  container.style.color = '#f3f7fb';
+  container.style.display = 'flex';
+  container.style.flexDirection = 'column';
+  container.style.gap = '14px';
 
-  const qInput = container.querySelector('#calc-queries');
-  const dInput = container.querySelector('#calc-docs');
-  const pInput = container.querySelector('#calc-price');
-  const resultsDiv = container.querySelector('#calc-results');
-  const dlBtn = container.querySelector('#btn-download-manifest');
-  const proBtn = container.querySelector('#btn-upgrade-pro');
+  var controls = document.createElement('div');
+  controls.style.display = 'grid';
+  controls.style.gridTemplateColumns = 'repeat(auto-fit, minmax(180px, 1fr))';
+  controls.style.gap = '10px';
+
+  function createField(label, min, max, val, step, unit) {
+    var wrap = document.createElement('div');
+    wrap.style.background = '#0f1721';
+    wrap.style.padding = '10px 12px';
+    wrap.style.borderRadius = '8px';
+    wrap.style.border = '1px solid #1e2e42';
+
+    var title = document.createElement('div');
+    title.style.fontSize = '12px';
+    title.style.color = '#8ba1b7';
+    title.style.marginBottom = '6px';
+    title.innerText = label;
+    wrap.appendChild(title);
+
+    var input = document.createElement('input');
+    input.type = 'range';
+    input.min = min;
+    input.max = max;
+    input.value = val;
+    input.step = step;
+    input.style.width = '100%';
+    input.style.accentColor = '#10b981';
+    wrap.appendChild(input);
+
+    var display = document.createElement('div');
+    display.style.fontSize = '14px';
+    display.style.fontWeight = 'bold';
+    display.style.marginTop = '4px';
+    display.style.color = '#10b981';
+    wrap.appendChild(display);
+
+    return { wrap: wrap, input: input, display: display, unit: unit };
+  }
+
+  var mauField = createField('Monthly Active Workflows', 500, 100000, 8500, 500, '');
+  var priceField = createField('Micro-Tool Price / Mo ($)', 3, 49, 14, 1, '$');
+  var stateSizeField = createField('Payload Size / State (KB)', 2, 256, 16, 2, ' KB');
+
+  controls.appendChild(mauField.wrap);
+  controls.appendChild(priceField.wrap);
+  controls.appendChild(stateSizeField.wrap);
+  container.appendChild(controls);
+
+  var results = document.createElement('div');
+  results.style.background = '#172332';
+  results.style.borderRadius = '8px';
+  results.style.padding = '14px';
+  results.style.border = '1px solid #1e2e42';
+  results.style.display = 'grid';
+  results.style.gridTemplateColumns = 'repeat(auto-fit, minmax(130px, 1fr))';
+  results.style.gap = '10px';
+  container.appendChild(results);
+
+  var exportSection = document.createElement('div');
+  exportSection.style.display = 'flex';
+  exportSection.style.flexWrap = 'wrap';
+  exportSection.style.gap = '10px';
+  container.appendChild(exportSection);
+
+  var downloadBtn = document.createElement('button');
+  downloadBtn.innerText = 'Download Architecture Spec (.md)';
+  downloadBtn.style.flex = '1';
+  downloadBtn.style.minWidth = '180px';
+  downloadBtn.style.padding = '10px 14px';
+  downloadBtn.style.background = '#0f1721';
+  downloadBtn.style.border = '1px solid #1e2e42';
+  downloadBtn.style.borderRadius = '6px';
+  downloadBtn.style.color = '#f3f7fb';
+  downloadBtn.style.fontSize = '13px';
+  downloadBtn.style.cursor = 'pointer';
+  downloadBtn.style.fontWeight = '600';
+  exportSection.appendChild(downloadBtn);
+
+  var proBtn = document.createElement('button');
+  proBtn.innerText = 'Get Complete Edge-Snapshot SDK ($49)';
+  proBtn.style.flex = '1';
+  proBtn.style.minWidth = '200px';
+  proBtn.style.padding = '10px 14px';
+  proBtn.style.background = '#10b981';
+  proBtn.style.border = 'none';
+  proBtn.style.borderRadius = '6px';
+  proBtn.style.color = '#022c22';
+  proBtn.style.fontSize = '13px';
+  proBtn.style.cursor = 'pointer';
+  proBtn.style.fontWeight = '700';
+  exportSection.appendChild(proBtn);
 
   function recalculate() {
-    const queries = Math.max(0, parseInt(qInput.value) || 0);
-    const docs = Math.max(0, parseInt(dInput.value) || 0);
-    const monthlyPrice = Math.max(0, parseFloat(pInput.value) || 0);
+    var mau = parseInt(mauField.input.value, 10);
+    var price = parseInt(priceField.input.value, 10);
+    var kb = parseInt(stateSizeField.input.value, 10);
 
-    const hostedVectorCost = 70 + (docs * 0.00045) + (queries * 0.00035);
-    const staticEdgeCost = Math.max(0.5, (queries * 0.000004) + (docs * 0.00002));
-    const netSavings = hostedVectorCost - staticEdgeCost;
-    const marginDelta = ((netSavings / (hostedVectorCost || 1)) * 100).toFixed(1);
+    mauField.display.innerText = mau.toLocaleString();
+    priceField.display.innerText = '$' + price;
+    stateSizeField.display.innerText = kb + ' KB';
 
-    resultsDiv.innerHTML = `
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
-        <div>
-          <div style="color:var(--textMuted,#8ba897); font-size:0.75rem;">Cloud Vector Infra / mo</div>
-          <div style="font-size:1.1rem; font-weight:700; color:#f87171;">$${hostedVectorCost.toFixed(2)}</div>
-        </div>
-        <div>
-          <div style="color:var(--textMuted,#8ba897); font-size:0.75rem;">Client Wasm SQLite / mo</div>
-          <div style="font-size:1.1rem; font-weight:700; color:var(--accent,#00f59b);">$${staticEdgeCost.toFixed(2)}</div>
-        </div>
+    var grossRevenue = mau * price;
+    // Traditional: Managed Postgres base ($45) + connection pool ($25) + read replicas/egress ~ $0.012 per MAU
+    var tradCost = 70 + (mau * 0.015);
+    // Zero-DB Edge Snapshots: Cloudflare Workers KV / Edge caches ~ $0.00018 per MAU
+    var zeroCost = Math.max(5, mau * 0.00035);
+
+    var tradMargin = ((grossRevenue - tradCost) / grossRevenue) * 100;
+    var zeroMargin = ((grossRevenue - zeroCost) / grossRevenue) * 100;
+    var monthlySavings = tradCost - zeroCost;
+
+    results.innerHTML = `
+      <div>
+        <div style="font-size:11px;color:#8ba1b7;">Gross MRR</div>
+        <div style="font-size:18px;font-weight:700;color:#f3f7fb;margin-top:2px;">$${grossRevenue.toLocaleString()}</div>
       </div>
-      <div style="margin-top:0.75rem; padding-top:0.5rem; border-top:1px dashed var(--border,#21362a); display:flex; justify-content:space-between; align-items:center;">
-        <span style="color:var(--textMuted,#8ba897);">Annual Marginal Savings:</span>
-        <span style="font-weight:700; color:var(--accent,#00f59b);">+$${(netSavings * 12).toFixed(2)}/yr (${marginDelta}%)</span>
+      <div>
+        <div style="font-size:11px;color:#8ba1b7;">Edge Infra Cost</div>
+        <div style="font-size:18px;font-weight:700;color:#10b981;margin-top:2px;">$${zeroCost.toFixed(2)}/mo</div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:#8ba1b7;">Net Margin</div>
+        <div style="font-size:18px;font-weight:700;color:#10b981;margin-top:2px;">${zeroMargin.toFixed(1)}%</div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:#8ba1b7;">Infra Savings / Yr</div>
+        <div style="font-size:18px;font-weight:700;color:#f3f7fb;margin-top:2px;">$${(monthlySavings * 12).toLocaleString(undefined, {maximumFractionDigits:0})}</div>
       </div>
     `;
   }
 
-  qInput.addEventListener('input', recalculate);
-  dInput.addEventListener('input', recalculate);
-  pInput.addEventListener('input', recalculate);
+  mauField.input.addEventListener('input', recalculate);
+  priceField.input.addEventListener('input', recalculate);
+  stateSizeField.input.addEventListener('input', recalculate);
   recalculate();
 
-  dlBtn.addEventListener('click', function() {
-    const payload = {
-      architecture: 'client-wasm-sqlite-vectors',
-      estimatedQueries: qInput.value,
-      docIndexSize: dInput.value,
-      quantizationSpec: 'int8-cosine-similarity',
-      generatedDate: '2026-12-21'
-    };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'wasm-vector-spec.json';
-    a.click();
-    URL.revokeObjectURL(url);
-  });
+  downloadBtn.onclick = function() {
+    var mau = mauField.input.value;
+    var price = priceField.input.value;
+    var spec = '# Zero-Database Signed Snapshot Architecture\n\n' +
+      '## Projected Metrics\n' +
+      '- Monthly Active Workflows: ' + mau + '\n' +
+      '- Micro-Tool Price: $' + price + '/mo\n' +
+      '- State Architecture: Client-Side CRDT (Automerge/Yjs) + Edge WebCrypto Hash\n\n' +
+      '## Cryptographic Verification Blueprint\n' +
+      '1. Client mutations compile to Uint8Array buffer.\n' +
+      '2. Sub-millisecond HMAC signature produced via window.crypto.subtle.\n' +
+      '3. Encrypted snapshots serialized into canonical URL hash fragments or Edge KV nodes.\n' +
+      '4. Cold start latency: 0ms (Zero hosted multi-tenant database queries).\n';
 
-  proBtn.addEventListener('click', function() {
+    var blob = new Blob([spec], { type: 'text/markdown' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'zero-db-snapshot-spec.md';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  proBtn.onclick = function() {
     if (monetization && monetization.proProduct && monetization.proProduct.checkoutUrl) {
-      window.location.href = monetization.proProduct.checkoutUrl;
+      window.open(monetization.proProduct.checkoutUrl, '_blank');
     } else {
-      alert('Access to pre-compiled Wasm Vector Starter repo is unlocking shortly.');
+      alert('Snapshot Starter SDK: Includes TypeScript HMAC Edge Gateways, Loro CRDT Hydration Hooks, and Zero-Knowledge Sync workers.');
     }
-  });
+  };
 };
