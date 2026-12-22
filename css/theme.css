@@ -1,14 +1,14 @@
-/* Updated 2026-12-22 — Zero Trust Frost */
+/* Updated 2026-12-22 — Quantum Obsidian */
 :root {
-  --bg: #090d14;
-  --surface: #111723;
-  --surface-alt: #192233;
-  --text: #f3f6fa;
-  --text-muted: #8597af;
-  --accent: #00e5bc;
-  --accent-text: #090d14;
-  --border: #212f46;
-  --radius: 10px;
+  --bg: #090a0f;
+  --surface: #12141c;
+  --surface-alt: #1a1d26;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --accent: #00f0ff;
+  --accent-text: #000000;
+  --border: #272a38;
+  --radius: 12px;
   --font-display: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
