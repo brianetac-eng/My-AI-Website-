@@ -37,12 +37,25 @@ async function runAgent() {
     "}"
   ].join("\n");
 
-  const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":generateContent", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": API_KEY },
-    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.85 } })
-  });
-  if (!response.ok) throw new Error("Gemini API failed (" + response.status + "): " + (await response.text()));
+  let response;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":generateContent", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": API_KEY },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.85 } })
+    });
+    if (response.ok) break;
+    if ((response.status === 429 || response.status >= 500) && attempt < 3) {
+      console.warn("Gemini temporarily unavailable (" + response.status + "); retry " + attempt + "/3.");
+      await new Promise((resolve) => setTimeout(resolve, attempt * 3000));
+      continue;
+    }
+    if (response.status === 429 || response.status >= 500) {
+      console.warn("Gemini unavailable after retries; keeping existing site content.");
+      return;
+    }
+    throw new Error("Gemini API failed (" + response.status + "): " + (await response.text()));
+  }
   const data = await response.json();
   const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
   if (!rawText) throw new Error("Empty response from AI model.");
