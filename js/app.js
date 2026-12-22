@@ -4,11 +4,21 @@ async function initSite() {
     const res = await fetch("data/site-state.json" + cacheBust);
     if (!res.ok) throw new Error("Failed to load site-state.json");
     const state = await res.json();
+    if (!state || typeof state !== "object") throw new Error("Invalid site-state.json");
     let monetization = {};
-    try { const mRes = await fetch("data/monetization.json" + cacheBust); if (mRes.ok) monetization = await mRes.json(); } catch (_) {}
-    document.getElementById("site-title").textContent = state.siteTitle;
-    document.getElementById("site-tagline").textContent = state.tagline;
-    document.getElementById("last-updated").textContent = "Updated: " + new Date(state.lastUpdated).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+    try {
+      const mRes = await fetch("data/monetization.json" + cacheBust);
+      if (mRes.ok) {
+        const parsed = await mRes.json();
+        if (parsed && typeof parsed === "object") monetization = parsed;
+      }
+    } catch (_) {}
+    document.getElementById("site-title").textContent = state.siteTitle || "SYNAPSE";
+    document.getElementById("site-tagline").textContent = state.tagline || "";
+    const updated = new Date(state.lastUpdated);
+    document.getElementById("last-updated").textContent = Number.isNaN(updated.getTime())
+      ? "Updated: just now"
+      : "Updated: " + updated.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
     if (state.themeMeta) document.getElementById("theme-badge").textContent = "AI Theme: " + state.themeMeta.moodName + " — " + state.themeMeta.rationale;
     if (monetization.proProduct) {
       document.getElementById("pro-title").textContent = monetization.proProduct.name;

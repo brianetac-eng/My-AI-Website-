@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import vm from "node:vm";
 
 const API_KEY = process.env.GEMINI_API_KEY;
-const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 if (!API_KEY) { console.error("Missing GEMINI_API_KEY"); process.exit(1); }
 
 const isHex = (v) => typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v);
@@ -18,6 +18,9 @@ function stripCodeFences(str) {
 
 async function runAgent() {
   const state = JSON.parse(await fs.readFile("data/site-state.json", "utf8"));
+  if (!state || !Array.isArray(state.articles) || !Array.isArray(state.changelog)) {
+    throw new Error("Invalid site-state.json structure.");
+  }
   const today = new Date().toISOString().slice(0, 10);
   const recentTitles = state.articles.slice(0, 5).map((a) => a.title).join(" | ");
   const prompt = [
@@ -44,8 +47,10 @@ async function runAgent() {
   const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
   if (!rawText) throw new Error("Empty response from AI model.");
   const update = JSON.parse(stripCodeFences(rawText));
+  if (!update || typeof update !== "object") throw new Error("Invalid AI response structure.");
 
   const t = update.theme;
+  if (!t || typeof t !== "object") throw new Error("Invalid theme structure.");
   for (const k of ["bg", "surface", "surfaceAlt", "text", "textMuted", "accent", "accentText", "border"]) {
     if (!isHex(t?.[k])) throw new Error("Invalid hex color for theme." + k);
   }

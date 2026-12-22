@@ -9,8 +9,8 @@ window.mountAIWidget = function(container) {
   canvas.style.borderRadius = '8px';
   canvas.style.background = '#0d131f';
   container.appendChild(canvas);
-
   const ctx = canvas.getContext('2d');
+  if (!ctx) return function() {};
   let animId;
   const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#00e5bc';
 

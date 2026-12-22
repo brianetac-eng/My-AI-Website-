@@ -11,6 +11,10 @@ jobs:
   evolve:
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: autonomous-evolution
+      cancel-in-progress: false
     permissions:
       contents: write
     steps:
@@ -21,6 +25,15 @@ jobs:
         run: |
           mkdir -p css data js scripts
 
+          if [ ! -f favicon.svg ]; then
+          cat << 'EOF' > favicon.svg
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+            <rect width="64" height="64" rx="14" fill="#090d12"/>
+            <circle cx="32" cy="32" r="12" fill="#10b981"/>
+          </svg>
+          EOF
+          fi
+
           if [ ! -f index.html ]; then
           cat << 'EOF' > index.html
           <!DOCTYPE html>
@@ -29,6 +42,7 @@ jobs:
             <meta charset="UTF-8" />
             <meta name="viewport" content="width=device-width, initial-scale=1.0" />
             <title>SYNAPSE // Autonomous AI Studio</title>
+            <link rel="icon" href="favicon.svg" type="image/svg+xml" />
             <link rel="stylesheet" href="css/theme.css" />
             <link rel="stylesheet" href="css/base.css" />
           </head>
@@ -420,7 +434,7 @@ jobs:
           import vm from "node:vm";
 
           const API_KEY = process.env.GEMINI_API_KEY;
-          const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+          const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
           if (!API_KEY) { console.error("Missing GEMINI_API_KEY"); process.exit(1); }
 
           const isHex = (v) => typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v);
@@ -565,7 +579,7 @@ jobs:
       - name: Package public site files
         run: |
           mkdir -p _site
-          cp -r index.html css js data sitemap.xml _site/
+          cp -r index.html css js data sitemap.xml favicon.svg _site/
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
